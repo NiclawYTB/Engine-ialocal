@@ -1,81 +1,73 @@
 # Project Status
 
-> Last updated: 2026-12-14  
-> Status: Desktop workspace pages and frontend type-check correction are on PR #11; the branch is synchronized with the latest PR #10 foundation. Fresh Windows validation of the expanded Tauri build workflow is pending.
+> Last updated: 2026-12-14
+> Status: Main contains the local ComfyUI runtime and HTTP redirect protections. Desktop foundation and workspace UI remain proposed in stacked PRs #10 and #11.
 
-## 1. Repository snapshot
+## Repository snapshot
 
 - Repository: NiclawYTB/Engine-ialocal
 - Default branch: main
+- Main HEAD: 78314e12876910e1f7f2a8e37731d409a476d496
+- Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
 - Contributor instructions: AGENTS.md
-- Desktop foundation: PR #10, branch feat/desktop-foundation
-- Desktop workspace pages: stacked PR targeting feat/desktop-foundation, branch feat/desktop-workspace-pages
 
-## 2. Product target
+## Implemented on main
 
-Build an open-source, local-first Windows 11 desktop application for AI image generation, with AMD Radeon RX 6650 XT 8 GB as the initial hardware validation target.
+- Python package metadata and CLI entry point.
+- Dependency-free ComfyUI HTTP client for status, API workflow submission, history polling, and image retrieval.
+- Loopback-only ComfyUI URL policy.
+- HTTP redirects rejected for all runtime requests, including GET and POST workflow submission.
+- Windows Python 3.11/3.12 unit-test workflow.
+- Setup, architecture, and GPU compatibility documentation.
 
-The current runtime integration uses a separately installed local ComfyUI server and the Python CLI. No GPU/backend is marked as validated.
+Redirect hardening was merged through PR #6 at main commit 78314e1. No GPU/backend is validated by this code.
 
-## 3. Implemented Python runtime
+## Proposed in open pull requests — not mainline
 
-- [x] Dependency-free ComfyUI HTTP client.
-- [x] CLI status check and API-format workflow submission.
-- [x] Workflow history polling and output image retrieval.
-- [x] Loopback-only URL policy.
-- [x] Unit tests and Windows CI for Python 3.11 and 3.12.
-- [ ] Live ComfyUI integration verified on Windows 11.
-- [ ] End-to-end generation verified on RX 6650 XT.
+### PR #8 — runtime reliability
+- Cancellation request on CLI Ctrl+C (ComfyUI interrupt is global).
+- Prompt-ID and timeout validation, strict response validation, image content-type checks, and atomic image writes.
+- Branch synchronized with main. The Thread test-server constructor issue was fixed; Windows Python 3.11/3.12 CI passed on the code-fix commit. CI on the latest synchronized/documented head is being rechecked.
 
-## 4. Desktop foundation — PR #10
+### PR #9 — hardware inventory
+- Windows GPU inventory and DXGI dedicated VRAM lookup by PCI IDs.
+- Backend prerequisites separated from runtime initialization and inference validation.
+- Windows Python 3.11/3.12 CI passed. No physical RX 6650 XT DXGI or inference validation.
 
-- [x] Tauri 2 host and React 18 / TypeScript / Vite / Tailwind CSS frontend.
-- [x] Dashboard with real ComfyUI status check through the existing CLI.
-- [x] Loopback URL validation in frontend and native command.
-- [x] Explicit unavailable states for functions not connected.
-- [x] Vite and Vitest configuration split to avoid duplicate Vite type identities.
-- [x] Add a real Windows ICO resource and declare it in Tauri configuration (PR #10 branch).
-- [ ] Re-run Tauri compilation and the expanded executable-build/artifact workflow against the synchronized PR #11 head.
-- [ ] Native Windows 11 launch and clean-machine validation.
+### PR #10 — desktop foundation (base PR for #11)
+- Tauri 2 host and React/TypeScript/Vite/Tailwind dashboard.
+- Narrow check_runtime IPC command invokes the existing CLI without a shell.
+- Loopback URL validation in frontend and native host.
+- Branch synchronized with main. Windows desktop workflow rerun is in progress; previous workflow passed Python tests but did not yet validate the new synchronized desktop head.
 
-### Current CI finding
+### PR #11 — desktop workspace pages (this branch)
+- Branch now includes the latest PR #10 head 832cbe0 as an ancestor.
+- Adds overview, generation, models, gallery, history, and settings navigation.
+- Generation settings form validates prompt, dimensions, steps, CFG, and seed; settings are stored locally.
+- Models, gallery, and history remain honest empty states. Image execution is disabled because no reviewed workflow mapping exists.
+- Previous Windows frontend/type-check/build checks passed on an earlier head; CI after dependency synchronization is pending.
 
-The earlier PR #11 run 49326575634 passed frontend unit tests and the TypeScript/Vite production build but failed during Tauri compilation with `src-tauri/icons/icon.ico` not found. The latest PR #10 base now contains a real 4,286-byte ICO resource and references it from `tauri.conf.json`. Its Desktop workflow was also extended to build the Windows executable, verify the output file, and upload it as an artifact. Those expanded steps have not yet been validated against the current synchronized PR #11 head; keep the full desktop build marked pending until that fresh run succeeds. The workspace-pages work itself does not edit `src-tauri/`.
+### PR #12 — model discovery
+- Read-only local ComfyUI model discovery and path-safety checks.
+- Windows Python 3.11/3.12 CI passed. No model downloads, imports, deletion, or inference are implemented.
 
-## 5. Desktop workspace pages — feat/desktop-workspace-pages
+### PR #13 — concurrent generations
+- Stacked on PR #8 and still requires the latest PR #8 head before it can be considered synchronized.
+- Tests use a local HTTP server; ComfyUI controls actual scheduling and VRAM contention.
 
-This branch is stacked on PR #10 to keep the UI work separate from Agent 5's native build fix.
+## Not implemented or not validated
 
-- [x] Add real navigation between overview, generation, models, gallery, history, and settings views.
-- [x] Add an editable generation form for positive/negative prompts, width, height, steps, CFG scale, and optional seed.
-- [x] Validate required prompt, dimensions (64–2048 and multiple of 8), steps, CFG, and seed in a tested pure helper.
-- [x] Save generation form settings locally and restore them on next app load.
-- [x] Add reset action and visible validation feedback.
-- [x] Add settings view with loopback-only ComfyUI address testing and local preference storage.
-- [x] Add explicit empty states for model manager, gallery, and history.
-- [ ] Connect generation settings to a reviewed ComfyUI API workflow template and submit through a safe native command.
-- [ ] Connect generated outputs and metadata to persistent gallery/history storage.
-- [ ] Connect model discovery/import to actual ComfyUI model folders.
-- [ ] Connect runtime and hardware telemetry when the owning backend supplies real data.
+- Live ComfyUI connection and end-to-end generation on a maintainer Windows 11 machine.
+- Successful RX 6650 XT inference with any backend.
+- Desktop-triggered image generation.
+- Persistent VRAM-aware queue, generation history, or model installation.
+- Runtime process installation/lifecycle management.
+- Windows installer or packaged release.
+- Repository license selection.
 
-Important limitation: the generation form currently edits, validates, and locally saves parameters only. It does not submit workflows or start inference. Models, gallery, and history are honest placeholders, not simulated data.
+## Integration sequence
 
-### PR #11 TypeScript correction
-
-- [x] Remove unused `ArrowDownToLine`, `ArrowLeft`, and `FolderOpen` imports from `src/App.tsx`.
-- [x] Preserve the existing navigation, local settings, validation, and explicit unavailable states.
-- [x] Windows CI run 49326575634, attempt 2: frontend unit tests passed; TypeScript check and Vite production build passed.
-- [ ] Complete the inherited Windows Tauri compile and executable build against the synchronized PR #10 base; fresh PR validation is pending.
-
-The initial PR #11 run passed all 13 frontend unit tests and failed only at TypeScript checking with TS6133 for the three unused imports. In the corrected run, all frontend tests and the TypeScript/Vite production build pass. The previous Tauri attempt failed because it checked out a base without the required icon; the updated PR #10 base now contains the icon and the expanded executable-build workflow, which still needs a fresh PR #11 run. The UI also prevents saving generation settings while validation errors remain.
-
-## 6. GPU compatibility
-
-No GPU/backend combination is validated yet. DirectML, Vulkan, ROCm/HIP, and CPU execution must not be described as supported without documented end-to-end testing.
-
-## 7. Next recommended tasks
-
-1. Agent 5: fix the missing Tauri Windows icon/resource and rerun PR #10 CI.
-2. Desktop: add a reviewed API workflow contract and a native operation that submits only validated local workflows; do not add arbitrary process execution.
-3. Runtime: verify live ComfyUI and end-to-end generation on Windows 11.
-4. AMD: document actual RX 6650 XT backend capability and memory behavior.
+1. Complete PR #8 Windows CI, then update stacked PR #13.
+2. Complete PR #10 Windows desktop CI, then validate PR #11 on its synchronized base.
+3. Re-review independent PRs #9 and #12; QA/maintainer controls merge order.
+4. Validate live ComfyUI and a real target-GPU generation before claiming backend support.
