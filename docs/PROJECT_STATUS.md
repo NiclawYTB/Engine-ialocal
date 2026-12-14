@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14
-> Status: Main contains the local ComfyUI runtime and redirect protections. Desktop foundation PR #10 has passed its complete Windows build workflow; workspace PR #11 remains under validation.
+> Status: Main contains the local ComfyUI runtime and redirect protections. PR #10's initial Windows executable workflow passed; its expanded Rust-test gate exposed and then received a loopback IPv6 fix. The updated desktop CI is running.
 
 ## Repository snapshot
 
@@ -37,14 +37,14 @@
 - Narrow check_runtime IPC command invokes the existing CLI without a shell.
 - Loopback URL validation in frontend and native host.
 - Branch synchronized with main at merge commit 07aa842.
-- Windows desktop workflow run 49354186043 passed frontend tests, TypeScript/Vite production build, cargo check, no-bundle executable build, executable existence check, and artifact upload. A subsequent workflow change added cargo test; expanded run 49356298928 passed frontend tests, TypeScript/Vite build, and cargo check; the native cargo test step is in progress.
+- Windows desktop workflow run 49354186043 passed frontend tests, TypeScript/Vite production build, cargo check, no-bundle executable build, executable existence check, and artifact upload before the cargo test gate was added. Expanded run 49356298928 failed at cargo test (2 passed, 1 failed): the IPv6 localhost acceptance test exposed an incorrect host_str comparison. Commit 0a9c448 now matches parsed URL Host variants and adds negative host tests. Latest desktop rerun 49357275448 is in progress after frontend tests and type/build checks.
 - The executable artifact was produced by CI; no interactive desktop launch or clean-machine test is claimed.
 
 ### PR #11 — desktop workspace pages
-- Stacked on PR #10 and synchronized with its latest head 832cbe0.
+- Stacked on PR #10 and synchronized with its latest head 0a9c448.
 - Adds overview, generation, models, gallery, history, and settings navigation.
 - Generation settings validate and persist locally; image execution remains disabled until a reviewed workflow mapping exists.
-- Windows workflow 49354579552 has passed frontend tests, TypeScript/Vite build, and cargo check; Tauri executable build remains in progress.
+- Expanded Windows workflow 49357349755 is running on the synchronized branch; frontend tests and TypeScript/Vite build have passed, and Tauri compilation is in progress.
 
 ### PR #12 — model discovery
 - Read-only local ComfyUI model discovery and path-safety checks.
