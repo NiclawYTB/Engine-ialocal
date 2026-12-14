@@ -86,10 +86,6 @@ class ModelScannerTests(unittest.TestCase):
             self.assertEqual(result.models, ())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_scans_large_directory_without_loading_model_contents(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "checkpoints"
@@ -168,3 +164,7 @@ if __name__ == "__main__":
             self.skipTest("Windows drive-path semantics require Windows")
         scanner = ModelScanner({"checkpoints": r"C:\\AI\\ComfyUI\\models\\checkpoints"})
         self.assertIsNotNone(scanner)
+
+
+if __name__ == "__main__":
+    unittest.main()
