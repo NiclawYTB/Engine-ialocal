@@ -16,7 +16,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] GET and POST redirect-target isolation regressions (PR #6, merged in main).
 - [x] Windows Python 3.11/3.12 CI for the main runtime baseline.
 - [ ] Integrate PR #8 reliability safeguards after QA/maintainer approval.
-- [ ] Integrate PR #13 concurrency and bounded history-request timeout coverage after PR #8.
+- [ ] Integrate PR #13 concurrency and bounded history-request timeout coverage after PR #8 (post-sync Windows CI passed in run 49355135368).
 - [ ] Verify a live ComfyUI connection and one end-to-end image generation on a documented Windows 11 machine.
 
 **Exit criteria:** one end-to-end local image generation flow works on a documented machine.
