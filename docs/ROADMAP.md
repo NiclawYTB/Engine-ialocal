@@ -29,7 +29,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] PR #11 workspace navigation and generation settings form.
 - [x] PR #11 initial frontend tests, TypeScript/Vite build, cargo check, and executable artifact passed (run 49354579552; before cargo test was added).
 - [ ] Pass the expanded PR #11 workflow including cargo test and executable verification (run 49356448242 in progress).
-- [x] Preserve the native cargo test gate from the PR #10 workflow in PR #11; both branches now have the same desktop workflow file.
+- [x] [x] Preserve the native cargo test gate from PR #10; both branches have identical desktop workflow files.
 - [ ] Verify native launch and clean-machine runtime discovery on Windows 11.
 
 ## M4 — Image-generation workflow
