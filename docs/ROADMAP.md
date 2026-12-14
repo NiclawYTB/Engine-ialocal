@@ -37,8 +37,11 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Create the Tauri desktop host and React dashboard.
 - [x] Add a loopback-only connection check through the existing Python CLI.
 - [x] Add clear unavailable states for features not yet connected.
+- [x] Separate Vite and Vitest configuration to avoid duplicate Vite type identities.
+- [ ] Pass frontend tests, TypeScript production build, and Tauri compilation in Windows CI.
 - [ ] Verify a development desktop launch on Windows 11.
 - [ ] Validate clean-machine runtime discovery and desktop startup.
+- [ ] Add a reviewed npm lockfile and switch CI to `npm ci`.
 
 **Exit criteria:** app can start, connect to the local runtime, and guide the user through setup.
 

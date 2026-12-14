@@ -76,8 +76,16 @@ Install and start ComfyUI on a Windows 11 machine and validate the CLI against a
 
 The current desktop branch adds a Tauri 2 host and a React + TypeScript + Vite + Tailwind CSS dashboard. Its only connected action is a local ComfyUI status check through the existing `localai-engine status` CLI, invoked through a narrowly scoped Tauri command. The URL is restricted to loopback addresses in both UI and native code.
 
-The desktop work does not modify the Python runtime or GPU modules. Generation, model management, queue, gallery, history, monitoring, and Windows packaging remain unimplemented. Frontend tests, build checks, and Rust compilation are configured in `.github/workflows/desktop.yml`; no local Windows desktop or live ComfyUI test was performed in this session.
+The desktop work does not modify the Python runtime or GPU modules. Generation, model management, queue, gallery, history, monitoring, and Windows packaging remain unimplemented.
+
+### Desktop build investigation — 2026-12-14
+
+- Diagnosed the Windows CI failure in PR #10: `vite.config.ts` imported `defineConfig` from `vitest/config` while registering plugins built against the root Vite installation. The installed dependency tree exposed a second Vite type identity under `vitest/node_modules/vite`, causing incompatible `UserConfig` and `PluginOption` types during TypeScript checking.
+- Split the configurations: `vite.config.ts` now uses Vite's own `defineConfig` for frontend plugins and dev-server settings; `vitest.config.ts` owns the Vitest-only test options without loading those Vite plugins.
+- Added the Vitest config to TypeScript checking and to the desktop workflow path filters.
+- Validation is pending a fresh Windows Actions run. No local npm or Rust build is claimed.
+- The branch currently has no tracked `package-lock.json`; the workflow therefore still uses `npm install`. A reproducible lockfile and `npm ci` migration remain outstanding rather than fabricating a lockfile without a successful dependency resolution.
 
 Repository state correction: PR #2 has since merged the Python runtime into main. PR #6 (redirect hardening) remains open. PR #7's history-status validation was merged into `feat/comfyui-runtime-poc`, not into main, and must not be counted as a mainline feature until separately integrated.
 
-Next desktop task: run the Tauri app on Windows 11 with the Python CLI on PATH, then design a dedicated local application API before exposing generation workflows.
+Next desktop task: verify the split configuration in Windows CI, then add a generated and reviewed npm lockfile so clean installs can use `npm ci`.
