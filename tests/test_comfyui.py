@@ -4,8 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any, Mapping
+from urllib.request import Request
 
-from localai_engine.comfyui import ComfyUIClient, ComfyUIError
+from localai_engine.comfyui import ComfyUIClient, ComfyUIError, _NoRedirectHandler
 
 
 class FakeComfyUIClient(ComfyUIClient):
@@ -27,6 +28,18 @@ class ComfyUIClientTests(unittest.TestCase):
         for url in ("https://example.com:8188", "http://192.168.1.10:8188", "ftp://127.0.0.1"):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 ComfyUIClient(url)
+
+    def test_redirect_handler_refuses_redirects(self):
+        handler = _NoRedirectHandler()
+        request = Request("http://127.0.0.1:8188/system_stats")
+        redirected = handler.redirect_request(
+            request, None, 302, "Found", {}, "https://example.com/collect"
+        )
+        self.assertIsNone(redirected)
+
+    def test_client_installs_redirect_blocker(self):
+        client = ComfyUIClient()
+        self.assertTrue(any(isinstance(handler, _NoRedirectHandler) for handler in client._opener.handlers))
 
     def test_submit_prompt_sends_workflow_and_returns_id(self):
         client = FakeComfyUIClient([{"prompt_id": "job-123", "number": 1}])
