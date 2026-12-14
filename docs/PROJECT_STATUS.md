@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14
-> Status: ComfyUI runtime MVP is on main; reliability and hardware-inventory follow-ups are proposed in separate pull requests; live ComfyUI and GPU validation remain pending.
+> Status: ComfyUI runtime MVP is on main; reliability and hardware-inventory improvements are proposed in separate pull requests; live ComfyUI and physical GPU validation remain pending.
 
 ## 1. Repository snapshot
 
@@ -11,7 +11,7 @@
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
-The initial runtime implementation was merged through PR #2. Redirect hardening is proposed separately in PR #6. The reliability follow-up is proposed in PR #8. Hardware inventory is proposed in PR #9. PR #7's history-status validation change was merged into feat/comfyui-runtime-poc, not main, and remains to be brought into the mainline separately.
+The initial runtime implementation was merged through PR #2. Redirect hardening is proposed separately in PR #6. The reliability follow-up is proposed in PR #8. Hardware inventory and backend discovery are proposed in PR #9. PR #7's history-status validation change was merged into feat/comfyui-runtime-poc, not main, and remains to be brought into the mainline separately.
 
 ## 2. Product target
 
@@ -44,17 +44,18 @@ These changes remain proposed until their respective pull requests are merged.
 
 ## 5. Proposed hardware inventory (PR #9)
 
-- [x] Read-only Windows inventory for display adapters, PCI vendor IDs, driver versions, CPU, core counts, OS version/build, and total/available system RAM.
+- [x] Read-only Windows inventory for display adapters, PCI vendor/device IDs, driver versions, CPU/core counts, OS version/build, and total/available system RAM.
 - [x] Standalone JSON command: localai-engine-hardware.
 - [x] Explicit null values and diagnostics when information is unavailable.
-- [x] Refuse to expose legacy Windows AdapterRAM as a trustworthy VRAM capacity.
-- [x] Automated tests for vendor mapping, mocked Windows data, missing PowerShell, non-Windows behavior, JSON serialization, and CLI output.
+- [x] DXGI dedicated VRAM capacity query matched by exact PCI vendor/device ID; legacy AdapterRAM is ignored.
+- [x] Non-invasive candidate detection for DirectML, Vulkan, ROCm/HIP, and CPU; no backend is marked inference-validated.
+- [x] Automated simulations for DXGI memory matching, missing VRAM, unavailable PowerShell, backend prerequisites, and JSON output.
 
 Not validated by PR #9:
-- [ ] Execution on a real Windows 11 host.
-- [ ] Detection against a physical RX 6650 XT.
-- [ ] Reliable dedicated VRAM capacity/usage measurement.
-- [ ] Any inference backend initialization, model load, or image generation.
+- [ ] DXGI query on a real Windows 11 host and physical RX 6650 XT.
+- [ ] Actual GPU memory usage monitoring.
+- [ ] Actual backend initialization, model load, or image generation.
+- [ ] Hardware behavior with multiple physical/display adapters on maintainer hardware.
 
 ## 6. Not implemented or not validated yet
 
@@ -77,6 +78,7 @@ Not validated by PR #9:
 - ComfyUI API-format workflow JSON is the initial generation contract.
 - The adapter only accepts loopback server URLs.
 - Hardware inventory is independent of backend initialization and does not claim inference support.
+- Backend candidate discovery checks packages/loaders only; the running ComfyUI environment remains authoritative for actual runtime selection.
 - Desktop framework, database, process manager, and additional backend adapters remain deferred.
 
 See docs/ARCHITECTURE.md, docs/GPU_COMPATIBILITY.md, and docs/adr/0001-comfyui-runtime.md.
@@ -89,10 +91,10 @@ No GPU/backend combination is validated yet. DirectML is a candidate for a contr
 
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
 - PR #6 and PR #8 each have separate Windows CI validation; check their pull requests for current results.
-- PR #9 hardware tests passed on Windows CI for Python 3.11 and 3.12 (see PR #9 Actions).
-- Hardware behavior tests mock Windows CIM responses; no physical Windows 11 host test has been performed.
+- PR #9's earlier hardware suite passed on Windows for Python 3.11 and 3.12; the expanded DXGI/backend-detection tests are awaiting the current CI run.
+- Windows CIM and DXGI adapter responses are simulated in automated tests; no physical Windows 11 host test has been performed.
 - No live ComfyUI server or RX 6650 XT inference test has been performed.
 
 ## 10. Next recommended task
 
-Run the standalone hardware command on Windows 11 and verify GPU identity, driver data, RAM values, and a reliable VRAM source. Then validate a live ComfyUI connection and one end-to-end generation on the documented RX 6650 XT machine.
+Run localai-engine-hardware on Windows 11 and verify exact PCI matching, DXGI capacity, AMD driver version, CPU/RAM values, and the actual ComfyUI Python environment. Then validate a live ComfyUI connection and one end-to-end generation on the documented RX 6650 XT machine.
