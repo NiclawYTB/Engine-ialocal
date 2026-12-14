@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14  
-> Status: Python runtime adapter implemented; desktop foundation under active development; live ComfyUI and GPU validation pending.
+> Status: Desktop workspace pages implemented; frontend import/type-check correction pushed to PR #11; full Windows CI and live ComfyUI/GPU validation pending.
 
 ## 1. Repository snapshot
 
@@ -58,6 +58,15 @@ This branch is stacked on PR #10 to keep the UI work separate from Agent 5's nat
 - [ ] Connect runtime and hardware telemetry when the owning backend supplies real data.
 
 Important limitation: the generation form currently edits, validates, and locally saves parameters only. It does not submit workflows or start inference. Models, gallery, and history are honest placeholders, not simulated data.
+
+### PR #11 TypeScript correction
+
+- [x] Remove unused `ArrowDownToLine`, `ArrowLeft`, and `FolderOpen` imports from `src/App.tsx`.
+- [x] Preserve the existing navigation, local settings, validation, and explicit unavailable states.
+- [ ] Re-run `npm test` and `npm run check` on the corrected PR head in CI.
+- [ ] Complete the inherited Windows Tauri compile check after Agent 5's native icon/resource fix reaches the PR #10 base branch.
+
+The previous PR #11 workflow run passed all 13 frontend unit tests and failed only at TypeScript checking with TS6133 for those three imports. The Tauri compile step was skipped as a consequence; this is not evidence that the native build passes.
 
 ## 6. GPU compatibility
 
