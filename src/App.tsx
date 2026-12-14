@@ -103,9 +103,10 @@ export default function App() {
       setSavedNotice("Paramètres enregistrés sur cet appareil.");
     } catch { setSavedNotice("Impossible d'enregistrer les paramètres dans le stockage local."); }
   }
-  function saveTheme(value: ThemePreference) {
-    setTheme(value);
-    try { localStorage.setItem("localai.theme", value); } catch { /* Optional browser storage. */ }
+  function saveTheme(value: string) {
+    const preference: ThemePreference = value === "light" || value === "system" ? value : "dark";
+    setTheme(preference);
+    try { localStorage.setItem("localai.theme", preference); } catch { /* Optional browser storage. */ }
   }
 
   return <div className="shell">
