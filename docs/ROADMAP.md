@@ -17,7 +17,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Add history polling and image output retrieval.
 - [x] Document Windows setup and API workflow export.
 - [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 on the original runtime baseline.
-- [ ] Refuse HTTP redirects for all runtime requests (PR #6; Windows CI passed, awaiting review).
+- [ ] Refuse HTTP redirects for all runtime requests (PR #6; pending review).
 - [ ] Add and pass a regression test proving redirect targets are not contacted (PR #6).
 - [ ] Add explicit ComfyUI interruption on CLI Ctrl+C (PR #8).
 - [ ] Validate prompt IDs before building history routes (PR #8).
@@ -30,16 +30,17 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 ## M2 — Hardware and backend capability layer
 
-- [x] Implement best-effort GPU identity/vendor/driver, CPU, OS, and system RAM inventory on the hardware-detection branch.
-- [x] Add a standalone JSON hardware report and graceful unavailable-field handling.
-- [x] Document DirectML, Vulkan, ROCm/HIP, and CPU constraints without claiming inference support.
-- [ ] Validate inventory on a real Windows 11 machine and RX 6650 XT.
-- [ ] Implement reliable dedicated VRAM capacity and usage detection.
-- [ ] Represent backend detection, initialization, experimental state, and validation status separately.
-- [ ] Handle missing backend dependencies and out-of-memory errors clearly.
-- [ ] Validate the reference RX 6650 XT with a repeatable workflow.
+- [x] Implement best-effort Windows GPU identity/vendor/driver, CPU, OS, and system RAM inventory.
+- [x] Add standalone JSON hardware report and graceful unavailable-field handling.
+- [x] Query dedicated VRAM capacity through DXGI when exact PCI vendor/device matching succeeds (PR #9; automated simulation only).
+- [x] Detect candidate DirectML/Vulkan/ROCm-HIP/CPU prerequisites without claiming inference support (PR #9).
+- [x] Document backend constraints and the distinction between package detection and validated inference.
+- [ ] Validate DXGI VRAM capacity and AMD driver detection on a real Windows 11 RX 6650 XT.
+- [ ] Add current dedicated/shared GPU memory usage monitoring.
+- [ ] Validate backend initialization, model loading, and image generation for the reference RX 6650 XT.
+- [ ] Add safe, explicit out-of-memory handling and recovery guidance.
 
-**Exit criteria:** users can see what is supported and why, without misleading compatibility claims.
+**Exit criteria:** users can see detected hardware and candidate prerequisites without misleading compatibility claims; real inference support requires a repeatable image-generation test.
 
 ## M3 — Windows desktop foundation
 
