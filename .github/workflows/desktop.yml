@@ -21,6 +21,8 @@ jobs:
         run: npm run check
       - name: Compile Tauri backend
         run: cargo check --manifest-path src-tauri/Cargo.toml
+      - name: Run Tauri unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build Windows desktop executable
         run: npm run tauri -- build --no-bundle
       - name: Verify Windows executable
