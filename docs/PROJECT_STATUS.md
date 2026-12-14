@@ -84,4 +84,4 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 ## 9. Next recommended task
 
-Install and start ComfyUI on a Windows 11 machine and validate the CLI against a minimal API-format workflow. Record the exact GPU, driver, ComfyUI version, backend, model, image settings, and output before updating the compatibility matrix.
+Complete Desktop integration of the read-only model inventory with Agent 3 using `discover_comfyui_installations()`, `scan_comfyui_models()`, and `ModelScanResult.to_dict()`. Keep user-configured external model paths explicit and preserve the no-download/no-delete boundary.
