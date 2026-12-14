@@ -118,6 +118,28 @@ class HardwareDetectionTests(unittest.TestCase):
             backends = hardware.detect_backend_candidates()
         self.assertEqual({item.detection_status for item in backends}, {"package_missing", "not_detected", "framework_missing"})
 
+
+    @patch.object(hardware.platform, "system", return_value="Windows")
+    @patch.object(hardware.subprocess, "run")
+    @patch.object(hardware, "_query_dxgi_adapters", side_effect=OSError("DXGI unavailable"))
+    @patch.object(hardware, "detect_backend_candidates", return_value=())
+    def test_dxgi_failure_keeps_vram_unknown(self, _backends, _dxgi, run, _system):
+        payload = {"gpus": [{"name": "AMD adapter", "pnp_id": "PCI\\\\VEN_1002&DEV_73FF"}]}
+        run.return_value = subprocess.CompletedProcess([], 0, json.dumps(payload), "")
+        result = hardware.detect_hardware()
+        self.assertIsNone(result.gpus[0].dedicated_memory_bytes)
+        self.assertTrue(any("DXGI unavailable" in item for item in result.diagnostics))
+
+    @patch.object(hardware.platform, "system", return_value="Windows")
+    @patch.object(hardware.subprocess, "run")
+    @patch.object(hardware, "_query_dxgi_adapters", return_value=[])
+    @patch.object(hardware, "detect_backend_candidates", return_value=())
+    def test_no_gpu_returned_by_cim_is_reported(self, _backends, _dxgi, run, _system):
+        run.return_value = subprocess.CompletedProcess([], 0, json.dumps({"gpus": []}), "")
+        result = hardware.detect_hardware()
+        self.assertEqual(result.gpus, ())
+        self.assertTrue(any("did not return any display adapters" in item for item in result.diagnostics))
+
     def test_to_dict_is_json_serializable_and_keeps_unavailable_values_null(self):
         result = hardware.HardwareInfo("Windows", None, None, None, None, None, None, None, ())
         payload = result.to_dict()
