@@ -37,7 +37,7 @@
 - Narrow check_runtime IPC command invokes the existing CLI without a shell.
 - Loopback URL validation in frontend and native host.
 - Branch synchronized with main at merge commit 07aa842.
-- Windows desktop workflow run 49354186043 passed frontend tests, TypeScript/Vite production build, cargo check, no-bundle executable build, executable existence check, and artifact upload. A subsequent workflow change added cargo test; expanded run 49355909738 is in progress at the Tauri compile step.
+- Windows desktop workflow run 49354186043 passed frontend tests, TypeScript/Vite production build, cargo check, no-bundle executable build, executable existence check, and artifact upload. A subsequent workflow change added cargo test; expanded run 49355909738 passed frontend tests, TypeScript/Vite build, and cargo check; the native cargo test step is in progress.
 - The executable artifact was produced by CI; no interactive desktop launch or clean-machine test is claimed.
 
 ### PR #11 — desktop workspace pages
