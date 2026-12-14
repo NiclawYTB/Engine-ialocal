@@ -1,14 +1,14 @@
 # Project Status
 
 > Last updated: 2026-12-14
-> Status: Main contains ComfyUI runtime reliability and redirect protection. PR #10 was synchronized with the earlier main head `54e6176`; main has since advanced to `78314e1`. PR #11 remains stacked on PR #10. Both desktop PRs remain open and unmerged.
+> Status: Main HEAD is `54e6176` and contains the ComfyUI runtime reliability and redirect protection. PR #10 remains synchronized with main; its latest head is `d52cf50` (documentation and CI path-filter updates) and its Windows workflow is running. PR #11 remains stacked on PR #10. Both desktop PRs remain open, draft, and unmerged.
 
 ## Repository snapshot
 
 - Repository: NiclawYTB/Engine-ialocal
 - Default branch: main
-- Current main HEAD: `78314e12876910e1f7f2a8e37731d409a476d496` (includes ComfyUI redirect hardening).
-- PR #10 last synchronized against main: `54e61762aa821d9e112c143494c7d9a4d0b44c47`; head `e63c5e4c7db962af30c03bb312db8bd1b1aaa96c` remains mergeable according to GitHub.
+- Current main HEAD: `54e61762aa821d9e112c143494c7d9a4d0b44c47` (includes ComfyUI redirect hardening).
+- PR #10 latest head: `d52cf50be67ca7a5f5d1a63ce27685075148a0b8`; code head `e63c5e4` is synchronized with main. The PR's current latest workflow is 49416348740 (in progress).
 - Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
 
 ## Implemented on main
@@ -30,7 +30,7 @@
 - Loopback URL validation in frontend and native host.
 - Native CLI prerequisite is documented: the installed `localai-engine` executable must be visible on the desktop process PATH.
 - GPU telemetry, generation, queue, models, gallery, and history remain unavailable rather than simulated.
-- Branch history includes main commit `54e6176`; main later advanced to `78314e1` with redirect hardening. GitHub currently reports PR #10 as mergeable.
+- Branch history includes current main commit `54e6176`; the latest PR #10 changes are documentation and workflow path-filter updates only.
 - Synchronized-head Windows desktop workflow run 49378079902 passed all frontend, TypeScript/Vite, Rust, EXE build, EXE verification, and artifact upload steps. Artifact: `localai-engine-desktop-windows-x64` (2,714,667 bytes; SHA-256 `a324fffe890f95d917f8d8fa2bda9bdc9b522329852cfd7193b378e7db0b84da`).
 
 ## PR #11 — desktop workspace pages (open, stacked on PR #10)
@@ -61,13 +61,13 @@
 
 ## Validation facts
 
-- PR #10 synchronized-head Windows desktop workflow run 49378079902 completed successfully, including executable verification and artifact upload.
+- PR #10 code head `e63c5e4` passed Windows desktop workflow run 49378079902, including executable verification and artifact upload. The later docs/workflow-only head `d52cf50` has a fresh Windows workflow 49416348740 in progress.
 - PR #11 corrected-head Windows desktop workflow run 49378226208 completed successfully, including executable verification and artifact upload. The later light/system theme commits passed Windows workflow run 49413443587, including frontend tests, TypeScript/Vite, Rust check/tests, Windows EXE build, verification, and artifact upload. Artifact: `localai-engine-desktop-windows-x64` (2,718,390 bytes; SHA-256 `852a7a9516b3f63d7e138ef1956cce579a72b20cfe20e8703539eb7e9e62deb9`).
 - These CI runs validate compilation and automated tests only. They do not prove interactive Windows launch, clean-machine operation, live ComfyUI inference, or GPU compatibility.
 - No physical RX 6650 XT inference or benchmark is claimed.
 
 ## Next integration sequence
 
-1. Validate interactive native launch and local CLI discovery on a clean Windows 11 machine.
-2. Recheck the PR #10/PR #11 stack against current main `78314e1` before integration; do not merge without explicit approval.
+1. Commit a frontend dependency lockfile and migrate CI from `npm install` to `npm ci`.
+2. Validate interactive native launch and local CLI discovery on a clean Windows 11 machine.
 3. Keep generation execution disabled until UI settings map to a reviewed ComfyUI API workflow.
