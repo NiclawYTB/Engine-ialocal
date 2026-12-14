@@ -8,7 +8,7 @@
 - Repository: NiclawYTB/Engine-ialocal
 - Default branch: main
 - Main HEAD: 78314e12876910e1f7f2a8e37731d409a476d496
-- Desktop foundation base: PR #10, head 832cbe03ade5db3275de8f6c3da39d3c9e2a2272
+- Desktop foundation base: PR #10, latest head d38ccbc9eb5209b7ce7ebe6a1848c8e5b2b3c7ae
 - Desktop workspace branch: feat/desktop-workspace-pages
 - Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
 
@@ -30,7 +30,7 @@
 
 ## PR #11 — desktop workspace pages (this branch)
 
-- Synchronized with latest PR #10 head 832cbe0; Git comparison reports zero commits behind the base.
+- Synchronized with latest PR #10 head d38ccbc; Git comparison reports zero commits behind the base. PR #10's full Windows workflow passed on code head 832cbe0; later PR #10 commits update documentation only.
 - Adds overview, generation, models, gallery, history, and settings navigation.
 - Generation form validates positive prompt, dimensions, steps, CFG scale, and optional seed.
 - Generation settings persist locally and cannot be saved while invalid.
