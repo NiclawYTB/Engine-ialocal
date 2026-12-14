@@ -66,3 +66,13 @@ A milestone is complete only when its acceptance criteria are met and the status
 ## Later
 
 Model catalog improvements, optional upscaling, advanced performance tuning, and optional LLM/token features after the image MVP is stable.
+
+
+### Windows desktop resource follow-up — 2026-12-14
+
+- [x] Add a valid Windows ICO resource and declare it in Tauri bundle configuration.
+- [x] Extend Windows CI to run a no-bundle Tauri build, verify the expected executable, and upload it as a workflow artifact.
+- [ ] Verify the Windows CI run completes successfully, including `cargo check` and executable production.
+- [ ] Launch the built application on Windows 11 and verify required WebView2/runtime dependencies.
+
+The icon fix removes the missing-resource configuration gap; it does not complete desktop packaging or release validation.
