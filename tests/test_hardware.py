@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest.mock import patch
 
 from localai_engine import hardware
@@ -66,6 +69,17 @@ class HardwareDetectionTests(unittest.TestCase):
         result = hardware.HardwareInfo("Windows", None, None, None, None, None, None, None, ())
         self.assertIsNone(result.to_dict()["ram_total_bytes"])
         json.dumps(result.to_dict())
+
+    def test_hardware_cli_emits_json_without_comfyui_connection(self):
+        from localai_engine import cli
+
+        expected = hardware.HardwareInfo("Windows", "10.0", "26100", None, None, None, None, None, ())
+        output = StringIO()
+        with patch.object(sys, "argv", ["localai-engine", "hardware"]), \
+             patch.object(cli, "detect_hardware", return_value=expected), \
+             redirect_stdout(output):
+            self.assertEqual(cli.main(), 0)
+        self.assertEqual(json.loads(output.getvalue())["operating_system"], "Windows")
 
 
 if __name__ == "__main__":
