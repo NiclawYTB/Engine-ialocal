@@ -135,6 +135,46 @@ class HardwareDetectionTests(unittest.TestCase):
         self.assertIsNone(result.cpu_name)
         self.assertTrue(result.diagnostics)
 
+    @patch.object(hardware.platform, "system", return_value="Windows")
+    @patch.object(hardware.subprocess, "run")
+    @patch.object(hardware, "_query_dxgi_adapters")
+    @patch.object(hardware, "detect_backend_candidates", return_value=())
+    def test_multiple_gpus_keep_their_own_exact_pci_memory_match(self, _backends, dxgi, run, _system):
+        payload = {
+            "gpus": [
+                {"name": "AMD RX 6650 XT", "pnp_id": "PCI\\\\VEN_1002&DEV_73FF"},
+                {"name": "NVIDIA RTX", "pnp_id": "PCI\\\\VEN_10DE&DEV_2684"},
+            ]
+        }
+        run.return_value = subprocess.CompletedProcess([], 0, json.dumps(payload), "")
+        dxgi.return_value = [
+            {"name": "NVIDIA RTX", "vendor_id": "10DE", "device_id": "2684", "dedicated_memory_bytes": 17179869184},
+            {"name": "AMD RX 6650 XT", "vendor_id": "1002", "device_id": "73FF", "dedicated_memory_bytes": 8589934592},
+        ]
+        result = hardware.detect_hardware()
+        self.assertEqual([gpu.dedicated_memory_bytes for gpu in result.gpus], [8589934592, 17179869184])
+
+    @patch.object(hardware.platform, "system", return_value="Windows")
+    @patch.object(hardware.subprocess, "run")
+    @patch.object(hardware, "_query_dxgi_adapters", side_effect=ValueError("invalid DXGI response"))
+    @patch.object(hardware, "detect_backend_candidates", return_value=())
+    def test_unexpected_dxgi_value_error_is_non_fatal(self, _backends, _dxgi, run, _system):
+        payload = {"gpus": [{"name": "AMD adapter", "pnp_id": "PCI\\\\VEN_1002&DEV_73FF"}]}
+        run.return_value = subprocess.CompletedProcess([], 0, json.dumps(payload), "")
+        result = hardware.detect_hardware()
+        self.assertIsNone(result.gpus[0].dedicated_memory_bytes)
+        self.assertTrue(any("invalid DXGI response" in item for item in result.diagnostics))
+
+    @patch.object(hardware.platform, "system", return_value="Windows")
+    @patch.object(hardware.subprocess, "run")
+    @patch.object(hardware, "_query_dxgi_adapters", return_value=[])
+    @patch.object(hardware, "detect_backend_candidates", return_value=())
+    def test_malformed_cim_gpu_collection_returns_diagnostic(self, _backends, _dxgi, run, _system):
+        run.return_value = subprocess.CompletedProcess([], 0, json.dumps({"gpus": "not-an-array"}), "")
+        result = hardware.detect_hardware()
+        self.assertEqual(result.gpus, ())
+        self.assertTrue(any("invalid display-adapter list" in item for item in result.diagnostics))
+
     def test_backend_detection_never_claims_inference_validation(self):
         with patch.object(hardware, "_find_spec", side_effect=lambda name: name in {"torch", "torch_directml", "vulkan"}), \
              patch.object(hardware, "_find_library", side_effect=lambda name: name == "vulkan-1"):
