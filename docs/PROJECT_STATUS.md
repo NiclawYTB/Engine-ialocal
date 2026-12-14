@@ -26,7 +26,7 @@
 - Loopback URL validation in frontend and native host.
 - Synchronized with main; zero commits behind.
 - Windows workflow 49354186043 passed frontend tests, TypeScript/Vite production build, cargo check, executable build, executable verification, and artifact upload before the cargo test step was added.
-- Expanded workflow run 49355909738 includes cargo test; it was in progress at the last check.
+- Expanded workflow run 49356298928 includes cargo test; Tauri compilation is in progress.
 
 ## PR #11 — desktop workspace pages (this branch)
 
@@ -37,7 +37,7 @@
 - Generation settings persist locally and cannot be saved while invalid.
 - Models, gallery, and history remain honest empty states.
 - Image execution remains disabled because there is no reviewed mapping from the UI fields to a ComfyUI API workflow.
-- Previous PR #11 run 49354579552 passed the older workflow, including executable artifact upload. Expanded run 49356194430 includes cargo test and was in progress at the last check.
+- Previous PR #11 run 49354579552 passed the older workflow, including executable artifact upload. Latest synchronized run 49356448242 includes cargo test and is in progress.
 
 ## Other open integration work
 
