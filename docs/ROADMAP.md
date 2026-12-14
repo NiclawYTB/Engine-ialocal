@@ -41,6 +41,8 @@ A milestone is complete only when its acceptance criteria are met. Planned work 
 - [x] Implement dark/light appearance and live system theme following, with unit coverage for preference resolution.
 - [x] Reconcile stacked PR #11 with the synchronized PR #10 base.
 - [x] Pass the complete Windows desktop workflow after the light/system theme implementation (run 49413443587; frontend, TypeScript/Vite, Rust check/tests, Windows EXE build, verification, and artifact upload all passed).
+- [ ] Commit a frontend dependency lockfile and migrate CI to `npm ci` for reproducible installs.
+- [ ] Complete the current-head Windows workflow (run 49415196728; Python 3.11/3.12 workflow run 49415184327 already passed).
 - [ ] Verify interactive native launch and local CLI discovery on a clean Windows 11 machine.
 - [x] Keep generation execution unavailable until UI settings map to a reviewed ComfyUI API workflow.
 - [ ] Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
