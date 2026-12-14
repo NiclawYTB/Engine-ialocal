@@ -16,11 +16,11 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
 - [x] Restrict runtime URLs to loopback addresses.
-- [x] Reject HTTP redirects so local prompts and workflows cannot be forwarded by a redirecting endpoint.
-- [x] Add a regression test proving redirect targets are not contacted.
+- [ ] Refuse HTTP redirects for all runtime requests (PR #6; awaiting Windows CI).
+- [ ] Add and pass a regression test proving redirect targets are not contacted (PR #6; CI pending).
 - [x] Document Windows setup and API workflow export.
-- [x] Pass initial automated unit tests on Windows with Python 3.11 and 3.12.
-- [ ] Pass the follow-up redirect regression test and full suite in Windows CI.
+- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 for the main runtime baseline.
+- [ ] Bring history status payload validation from PR #7 onto main.
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
