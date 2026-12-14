@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14  
-> Status: Desktop workspace pages implemented; frontend import/type-check correction pushed to PR #11; full Windows CI and live ComfyUI/GPU validation pending.
+> Status: Desktop workspace pages and frontend type-check correction are on PR #11; the branch is synchronized with the latest PR #10 foundation. Fresh Windows validation of the expanded Tauri build workflow is pending.
 
 ## 1. Repository snapshot
 
@@ -34,12 +34,13 @@ The current runtime integration uses a separately installed local ComfyUI server
 - [x] Loopback URL validation in frontend and native command.
 - [x] Explicit unavailable states for functions not connected.
 - [x] Vite and Vitest configuration split to avoid duplicate Vite type identities.
-- [ ] Windows CI Tauri compilation.
+- [x] Add a real Windows ICO resource and declare it in Tauri configuration (PR #10 branch).
+- [ ] Re-run Tauri compilation and the expanded executable-build/artifact workflow against the synchronized PR #11 head.
 - [ ] Native Windows 11 launch and clean-machine validation.
 
 ### Current CI finding
 
-The latest observed Desktop foundation workflow run (49302754317) passed frontend unit tests and the TypeScript/Vite production build, but failed in the Tauri backend build because `src-tauri/icons/icon.ico` is missing. This is a concrete build blocker; do not mark the desktop build as passing until the native resource is supplied and the workflow rerun succeeds. Agent 5 owns the PR #10 native build fix. The workspace-pages branch intentionally does not modify `src-tauri/`.
+The earlier PR #11 run 49326575634 passed frontend unit tests and the TypeScript/Vite production build but failed during Tauri compilation with `src-tauri/icons/icon.ico` not found. The latest PR #10 base now contains a real 4,286-byte ICO resource and references it from `tauri.conf.json`. Its Desktop workflow was also extended to build the Windows executable, verify the output file, and upload it as an artifact. Those expanded steps have not yet been validated against the current synchronized PR #11 head; keep the full desktop build marked pending until that fresh run succeeds. The workspace-pages work itself does not edit `src-tauri/`.
 
 ## 5. Desktop workspace pages — feat/desktop-workspace-pages
 
@@ -64,9 +65,9 @@ Important limitation: the generation form currently edits, validates, and locall
 - [x] Remove unused `ArrowDownToLine`, `ArrowLeft`, and `FolderOpen` imports from `src/App.tsx`.
 - [x] Preserve the existing navigation, local settings, validation, and explicit unavailable states.
 - [x] Windows CI run 49326575634, attempt 2: frontend unit tests passed; TypeScript check and Vite production build passed.
-- [ ] Complete the inherited Windows Tauri compile check; attempt 2 is currently running against the updated PR #10 base.
+- [ ] Complete the inherited Windows Tauri compile and executable build against the synchronized PR #10 base; fresh PR validation is pending.
 
-The initial PR #11 run passed all 13 frontend unit tests and failed only at TypeScript checking with TS6133 for the three unused imports. In the corrected run, all frontend tests and the TypeScript/Vite production build pass. The first Tauri attempt failed because it checked out the older base before Agent 5's icon commit; attempt 2 is rerunning against the updated base. The UI also prevents saving generation settings while validation errors remain.
+The initial PR #11 run passed all 13 frontend unit tests and failed only at TypeScript checking with TS6133 for the three unused imports. In the corrected run, all frontend tests and the TypeScript/Vite production build pass. The previous Tauri attempt failed because it checked out a base without the required icon; the updated PR #10 base now contains the icon and the expanded executable-build workflow, which still needs a fresh PR #11 run. The UI also prevents saving generation settings while validation errors remain.
 
 ## 6. GPU compatibility
 
