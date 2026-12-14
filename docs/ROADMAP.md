@@ -16,7 +16,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
 - [x] Document Windows setup and API workflow export.
-- [ ] Pass automated unit tests in Windows CI.
+- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12.
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
