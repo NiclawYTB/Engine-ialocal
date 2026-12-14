@@ -341,7 +341,7 @@ def detect_hardware(*, timeout: float = 12.0) -> HardwareInfo:
             data = json.loads(completed.stdout)
             if not isinstance(data, dict):
                 raise ValueError("PowerShell returned a non-object JSON value")
-        except (json.JSONDecodeError, ValueError) as exc:
+        except (json.JSONDecodeError, ValueError, TypeError) as exc:
             data = {}
             diagnostics.append(f"Could not parse Windows hardware information: {exc}")
 
@@ -354,6 +354,9 @@ def detect_hardware(*, timeout: float = 12.0) -> HardwareInfo:
     raw_gpus = data.get("gpus") or []
     if isinstance(raw_gpus, dict):
         raw_gpus = [raw_gpus]
+    elif not isinstance(raw_gpus, list):
+        diagnostics.append("Windows CIM returned an invalid display-adapter list.")
+        raw_gpus = []
     gpus: list[GPUInfo] = []
     if not raw_gpus:
         diagnostics.append("Windows CIM did not return any display adapters.")
