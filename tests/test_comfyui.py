@@ -46,6 +46,13 @@ class ComfyUIClientTests(unittest.TestCase):
         client = FakeComfyUIClient([{"job-123": entry}])
         self.assertEqual(client.wait_for_completion("job-123", poll_interval=0.001), entry)
 
+    def test_wait_for_completion_rejects_malformed_status(self):
+        for malformed_status in ("failed", ["failed"], 17):
+            with self.subTest(status=malformed_status):
+                client = FakeComfyUIClient([{"job-123": {"status": malformed_status}}])
+                with self.assertRaisesRegex(ComfyUIError, "invalid status payload"):
+                    client.wait_for_completion("job-123", poll_interval=0.001)
+
     def test_image_metadata_is_collected_from_output_nodes(self):
         entry = {"outputs": {"9": {"images": [{"filename": "result.png", "subfolder": "", "type": "output"}]}}}
         self.assertEqual(ComfyUIClient._image_records(entry), [("9", entry["outputs"]["9"]["images"][0])])

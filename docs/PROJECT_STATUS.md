@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14  
-> Status: Initial Python runtime adapter implemented; automated tests pass; live ComfyUI and GPU validation pending.
+> Status: Initial ComfyUI runtime prototype is proposed in PR #2. Redirect hardening is proposed in PR #4. Live ComfyUI and RX 6650 XT validation remain pending.
 
 ## 1. Repository snapshot
 
@@ -9,65 +9,51 @@
 - Visibility: Public
 - Default branch: main
 - Permanent contributor instructions: AGENTS.md
-- Project continuity and milestone plan: this file and docs/ROADMAP.md
-
-The first implementation is on the feature branch feat/comfyui-runtime-poc. It has not been merged into main yet.
+- Initial runtime implementation: PR #2, branch feat/comfyui-runtime-poc (open; not merged).
+- Redirect hardening: PR #4, branch fix/comfyui-no-redirects (open; not merged).
+- History response validation: proposed in this follow-up branch; not merged.
 
 ## 2. Product target
 
 Build an open-source, local-first Windows 11 desktop application for AI image generation. The initial reference GPU is AMD Radeon RX 6650 XT with 8 GB VRAM.
 
-The first user journey is intentionally narrow: start a local ComfyUI server, export a workflow in API format, submit it from LocalAI Engine, wait for completion, and save the generated image locally.
+The first user journey is intentionally narrow: connect to a local ComfyUI server, submit an API-format workflow, wait for completion, and save generated images locally.
 
-## 3. Implemented in the current feature branch
+## 3. Implemented in the runtime prototype (PR #2)
 
-- [x] Python package metadata and CLI entry point.
-- [x] Dependency-free ComfyUI HTTP client using Python standard library.
-- [x] Local runtime status check using ComfyUI system information.
-- [x] API-format workflow submission to ComfyUI.
-- [x] Polling of workflow history until success or failure.
-- [x] Retrieval of generated images through ComfyUI's view endpoint.
-- [x] Loopback-only URL policy to avoid sending local workflows to remote hosts.
-- [x] Unit tests covering URL restrictions, submission, workflow errors, completion polling, and image saving.
-- [x] Windows GitHub Actions workflow for Python 3.11 and 3.12.
-- [x] Setup guide, architecture overview, runtime decision record, and GPU compatibility matrix.
+- Python package metadata and CLI entry point.
+- Dependency-free ComfyUI HTTP client.
+- Local runtime status check, API workflow submission, history polling, and image retrieval.
+- Loopback-only base URL validation.
+- Unit tests and Windows CI for Python 3.11 and 3.12.
+- Setup, architecture, and GPU compatibility documentation.
 
-These are implemented code paths and documentation, not proof of a successful generation on the target GPU.
+## 4. Proposed reliability improvement
 
-## 4. Not implemented yet
+- Validate the shape of ComfyUI's history `status` field before accessing it.
+- Return a clear `ComfyUIError` for malformed status payloads instead of leaking an `AttributeError` traceback through the CLI.
+- Add regression coverage for string, list, and numeric status values.
 
-- [ ] Successful live ComfyUI connection verified on a maintainer machine.
-- [ ] Successful end-to-end image generation verified on RX 6650 XT.
-- [ ] GPU/backend detection owned by LocalAI Engine.
-- [ ] Desktop application / user interface.
-- [ ] Runtime process installation and lifecycle management.
-- [ ] Model manager and model storage UX.
-- [ ] Persistent generation queue, history, and settings.
-- [ ] Benchmarking and performance monitoring.
-- [ ] Windows installer / packaged release.
-- [ ] Repository license selection.
+## 5. Not implemented or not validated
 
-## 5. Architecture decisions
-
-- Python core with a small ComfyUI adapter for the first runtime proof of concept.
-- Python standard library only for the initial client; no extra HTTP dependency.
-- ComfyUI API-format workflow JSON is the initial generation contract.
-- The adapter only accepts loopback server URLs.
-- Desktop framework, database, process manager, and additional backend adapters remain deferred.
-
-See docs/ARCHITECTURE.md and docs/adr/0001-comfyui-runtime.md.
+- Live ComfyUI connection and end-to-end generation on Windows 11.
+- Successful generation on RX 6650 XT; no backend is validated.
+- GPU/backend detection and VRAM reporting.
+- Desktop application, model manager, queue persistence, history UI, and settings UI.
+- Monitoring, benchmarks, Windows packaging, and installer.
+- Repository license selection.
 
 ## 6. GPU compatibility
 
-No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm/HIP, and CPU inference must not be described as supported until tested. See docs/GPU_COMPATIBILITY.md for the required evidence.
+No GPU/backend combination is validated. RX 6650 XT / DirectML, Vulkan, ROCm/HIP, and CPU inference must not be described as supported until tested on the exact hardware and software stack. See docs/GPU_COMPATIBILITY.md.
 
 ## 7. Validation performed
 
-- Repository instructions, status, roadmap, README, source tree, branches, commits, pull requests, and issues were inspected before implementation.
-- GitHub Actions run 49295222776 completed successfully on Windows for Python 3.11 and Python 3.12; package installation and all unit tests passed in both jobs.
-- No live ComfyUI server was available for integration testing.
-- No RX 6650 XT generation or performance test has been performed.
+- Read AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, README.md, inspected branches, recent commits, PR #2, and the concurrent redirect-hardening PR #4 before making this independent change.
+- The existing PR #2 reports Windows CI run 49295222776 passing for Python 3.11 and 3.12.
+- This follow-up adds regression tests for malformed history status values; CI result is pending.
+- No live ComfyUI server or RX 6650 XT generation test was available in this session.
 
 ## 8. Next recommended task
 
-Install and start ComfyUI on a Windows 11 machine and validate the CLI against a minimal API-format workflow. Record the exact GPU, driver, ComfyUI version, backend, model, image settings, and output before updating the compatibility matrix.
+Run the Windows CI and validate the runtime against a live local ComfyUI server. Then perform and document one complete image generation on the RX 6650 XT before starting the desktop shell.
