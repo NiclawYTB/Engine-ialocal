@@ -282,6 +282,29 @@ class ComfyUIClientTests(unittest.TestCase):
         entry = {"outputs": {"9": {"images": [{"filename": "result.png", "subfolder": "", "type": "output"}]}}}
         self.assertEqual(ComfyUIClient._image_records(entry), [("9", entry["outputs"]["9"]["images"][0])])
 
+    def test_missing_image_is_reported_as_an_http_error(self):
+        class MissingImageHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_error(404, "image not found")
+
+            def log_message(self, format, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), MissingImageHandler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            client = ComfyUIClient(f"http://127.0.0.1:{server.server_port}")
+            entry = {"outputs": {"9": {"images": [{"filename": "missing.png"}]}}}
+            with tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaisesRegex(ComfyUIError, "HTTP 404"):
+                    client.download_images(entry, "job-123", tmp)
+                self.assertEqual(list(Path(tmp).iterdir()), [])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
     def test_downloads_image_to_requested_directory(self):
         client = FakeComfyUIClient([PNG_BYTES])
         entry = {"outputs": {"9": {"images": [{"filename": "result.png", "subfolder": "", "type": "output"}]}}}
