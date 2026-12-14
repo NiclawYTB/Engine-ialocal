@@ -52,12 +52,14 @@ You can increase the wait limit with --timeout 1800.
 
 Press Ctrl+C while the CLI is waiting for a generation. The CLI sends ComfyUI's POST /interrupt request and exits with status code 130.
 
-Important: ComfyUI's /interrupt endpoint stops the currently executing prompt globally; it is not scoped to the prompt ID submitted by LocalAI Engine. Do not use this prototype's interrupt action when other clients are sharing the same ComfyUI server.
+Important: ComfyUI's /interrupt endpoint stops the currently executing prompt globally; it is not scoped to the prompt ID submitted by LocalAI Engine. With multiple concurrent generations, this may stop a different prompt than the one whose CLI received Ctrl+C. Do not use this prototype's interrupt action when other clients or independent generations are sharing the same ComfyUI server.
 
 ## Reliability behavior
 
-- Runtime requests have a finite, positive timeout.
+- Runtime requests have a finite, positive timeout. During history polling, each request is capped by the remaining generation wait budget; a slow in-flight request therefore cannot consume the full independent HTTP timeout.
 - Prompt IDs are validated before they are inserted into history URLs.
+- Concurrent calls to `generate()` on one client instance are supported: each tracks its own ComfyUI prompt ID and saves files under that ID. ComfyUI controls actual scheduling and VRAM contention; LocalAI Engine does not yet provide a bounded queue or concurrency limit.
+- Transport failures and HTTP errors are surfaced without automatic retries. In particular, workflow submission is not retried after a timeout because the server may have accepted the prompt even if the response was lost.
 - Image downloads are written to a temporary file in the destination directory and atomically moved into place, so interrupted writes do not leave partial final images.
 - Connection, HTTP, invalid JSON, and workflow errors are surfaced as actionable CLI messages.
 

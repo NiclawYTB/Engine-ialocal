@@ -43,7 +43,17 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 
 These changes are committed on the reliability branch. Windows GitHub Actions run 49300174483 passed the full unit-test suite on Python 3.11 and 3.12. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
 
-## 5. Not implemented or not validated yet
+## 5. Additional runtime concurrency and transport validation (feat/comfyui-concurrent-generations)
+
+- [x] Exercise two simultaneous `generate()` calls against one local HTTP test server and verify prompt/image isolation.
+- [x] Bound each history request timeout by the remaining overall generation wait budget.
+- [x] Add regression coverage for connection failures, HTTP 503 responses, and no automatic workflow-submission retry.
+- [x] Document that ComfyUI schedules concurrent prompts and that LocalAI Engine does not yet impose a queue or VRAM-aware concurrency limit.
+- [x] Document that ComfyUI's global interrupt endpoint is unsafe for per-generation cancellation when multiple prompts are active.
+
+This follow-up is based on `feat/runtime-reliability` and is intentionally proposed as a child PR until that prerequisite is merged. Automated concurrency tests use a local HTTP test server, not a live ComfyUI instance.
+
+## 6. Not implemented or not validated yet
 
 - [ ] Successful live ComfyUI connection verified on a maintainer machine.
 - [ ] Successful end-to-end image generation verified on RX 6650 XT.
@@ -56,7 +66,7 @@ These changes are committed on the reliability branch. Windows GitHub Actions ru
 - [ ] Windows installer / packaged release.
 - [ ] Repository license selection.
 
-## 6. Architecture decisions
+## 7. Architecture decisions
 
 - Python core with a small ComfyUI adapter for the first runtime proof of concept.
 - Python standard library only for the initial client; no extra HTTP dependency.
@@ -66,11 +76,11 @@ These changes are committed on the reliability branch. Windows GitHub Actions ru
 
 See docs/ARCHITECTURE.md and docs/adr/0001-comfyui-runtime.md.
 
-## 7. GPU compatibility
+## 8. GPU compatibility
 
 No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm/HIP, and CPU inference must not be described as supported until tested. See docs/GPU_COMPATIBILITY.md for the required evidence.
 
-## 8. Validation performed
+## 9. Validation performed
 
 - Mandatory repository instructions, status, roadmap, README, source, tests, branches, commits, pull requests #2/#6/#7, and recent GitHub Actions runs were inspected before implementation.
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
@@ -79,6 +89,6 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 - No live ComfyUI server was available for integration testing.
 - No RX 6650 XT generation or performance test has been performed.
 
-## 9. Next recommended task
+## 10. Next recommended task
 
-Run the full Windows CI suite on the reliability PR. Then run a live ComfyUI smoke test and one end-to-end image generation on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
+Merge prerequisite PRs in the documented order, then run a live ComfyUI smoke test with two independent workflows and record scheduling, cancellation, and VRAM behavior on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.

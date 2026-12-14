@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import json
 import math
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
+from threading import Barrier, Lock, Thread
 from typing import Any, Mapping
+from urllib.error import HTTPError, URLError
+from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
 from localai_engine.comfyui import ComfyUIClient, ComfyUIError
@@ -27,6 +31,7 @@ class FakeComfyUIClient(ComfyUIClient):
         query=None,
         expect_json=True,
         expected_content_type=None,
+        request_timeout=None,
     ):
         self.calls.append((method, path, payload, expect_json))
         response = next(self.responses)
@@ -103,6 +108,32 @@ class ComfyUIClientTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=2)
 
+    def test_network_and_http_errors_are_reported_without_retrying(self):
+        client = ComfyUIClient()
+        with patch("localai_engine.comfyui.urlopen", side_effect=URLError("connection refused")) as open_url:
+            with self.assertRaisesRegex(ComfyUIError, "Cannot reach ComfyUI"):
+                client.submit_prompt({"1": {"class_type": "SaveImage", "inputs": {}}})
+            self.assertEqual(open_url.call_count, 1)
+
+        http_error = HTTPError(
+            "http://127.0.0.1:8188/system_stats",
+            503,
+            "Service unavailable",
+            headers=None,
+            fp=__import__("io").BytesIO(b"temporary server failure"),
+        )
+        with patch("localai_engine.comfyui.urlopen", side_effect=http_error):
+            with self.assertRaisesRegex(ComfyUIError, "HTTP 503"):
+                client.system_stats()
+
+    def test_generation_deadline_caps_in_flight_history_request_timeout(self):
+        client = ComfyUIClient(timeout=10)
+        with patch("localai_engine.comfyui.time.monotonic", side_effect=[10.0, 10.025]):
+            with patch("localai_engine.comfyui.urlopen", side_effect=TimeoutError("request timed out")) as open_url:
+                with self.assertRaisesRegex(ComfyUIError, "Cannot reach ComfyUI"):
+                    client.wait_for_completion("prompt-123", timeout=0.1)
+        self.assertAlmostEqual(open_url.call_args.kwargs["timeout"], 0.075)
+
     def test_submit_prompt_sends_workflow_and_returns_id(self):
         client = FakeComfyUIClient([{"prompt_id": "job-123", "number": 1}])
         prompt_id = client.submit_prompt({"1": {"class_type": "SaveImage", "inputs": {}}}, "client-1")
@@ -173,6 +204,108 @@ class ComfyUIClientTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             files = client.download_images(entry, "job-123", tmp)
             self.assertEqual(files[0].name, "job-123_9_1.png")
+
+    def test_two_generations_on_one_client_keep_prompt_and_image_outputs_isolated(self):
+        prompt_barrier = Barrier(2)
+        state_lock = Lock()
+        images: dict[str, bytes] = {}
+
+        class ConcurrentHandler(BaseHTTPRequestHandler):
+            def _send_json(self, payload):
+                body = json.dumps(payload).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_POST(self):
+                if self.path != "/prompt":
+                    self.send_error(404)
+                    return
+                payload = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
+                tag = payload["prompt"]["1"]["inputs"]["tag"]
+                prompt_id = f"prompt_{tag}"
+                try:
+                    prompt_barrier.wait(timeout=5)
+                except Exception:
+                    self.send_error(503, "concurrent submission barrier failed")
+                    return
+                with state_lock:
+                    images[prompt_id] = f"image:{tag}".encode("ascii")
+                self._send_json({"prompt_id": prompt_id})
+
+            def do_GET(self):
+                parsed = urlsplit(self.path)
+                if parsed.path.startswith("/history/"):
+                    prompt_id = parsed.path.rsplit("/", 1)[-1]
+                    with state_lock:
+                        exists = prompt_id in images
+                    if not exists:
+                        self.send_error(404)
+                        return
+                    self._send_json({
+                        prompt_id: {
+                            "status": {"completed": True, "status_str": "success"},
+                            "outputs": {"9": {"images": [{
+                                "filename": f"{prompt_id}.png",
+                                "subfolder": "",
+                                "type": "output",
+                            }]}},
+                        }
+                    })
+                    return
+                if parsed.path == "/view":
+                    filename = parse_qs(parsed.query).get("filename", [""])[0]
+                    prompt_id = filename.removesuffix(".png")
+                    with state_lock:
+                        body = images.get(prompt_id)
+                    if body is None:
+                        self.send_error(404)
+                        return
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/png")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self.send_error(404)
+
+            def log_message(self, format, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), ConcurrentHandler)
+        server_thread = Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+        try:
+            client = ComfyUIClient(f"http://127.0.0.1:{server.server_port}", timeout=2)
+            workflows = [
+                {"1": {"class_type": "SaveImage", "inputs": {"tag": tag}}}
+                for tag in ("alpha", "beta")
+            ]
+            with tempfile.TemporaryDirectory() as tmp:
+                with ThreadPoolExecutor(max_workers=2) as executor:
+                    results = list(executor.map(
+                        lambda workflow: client.generate(
+                            workflow,
+                            output_dir=tmp,
+                            timeout=1,
+                            poll_interval=0.001,
+                        ),
+                        workflows,
+                    ))
+
+                self.assertEqual({prompt_id for prompt_id, _ in results}, {"prompt_alpha", "prompt_beta"})
+                output_by_id = {prompt_id: paths[0].read_bytes() for prompt_id, paths in results}
+                self.assertEqual(output_by_id, {
+                    "prompt_alpha": b"image:alpha",
+                    "prompt_beta": b"image:beta",
+                })
+                self.assertEqual(len({paths[0] for _, paths in results}), 2)
+        finally:
+            server.shutdown()
+            server.server_close()
+            server_thread.join(timeout=2)
 
     def test_empty_workflow_is_rejected(self):
         with self.assertRaises(ValueError):

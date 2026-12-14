@@ -66,6 +66,7 @@ class ComfyUIClient:
         query: Mapping[str, str] | None = None,
         expect_json: bool = True,
         expected_content_type: str | None = None,
+        request_timeout: float | None = None,
     ) -> Any:
         url = f"{self.base_url}{path}"
         if query:
@@ -74,9 +75,11 @@ class ComfyUIClient:
         headers = {"Accept": "application/json" if expect_json else "image/*"}
         if body is not None:
             headers["Content-Type"] = "application/json"
+        effective_timeout = self.timeout if request_timeout is None else request_timeout
+        self._validate_positive_finite(effective_timeout, "request_timeout")
         request = Request(url, data=body, headers=headers, method=method)
         try:
-            with urlopen(request, timeout=self.timeout) as response:
+            with urlopen(request, timeout=effective_timeout) as response:
                 content = response.read()
                 content_type = response.headers.get_content_type() if response.headers else ""
         except HTTPError as exc:
@@ -134,9 +137,21 @@ class ComfyUIClient:
         except ValueError as exc:
             raise ComfyUIError(f"ComfyUI returned an invalid prompt_id: {exc}") from exc
 
-    def get_history(self, prompt_id: str) -> dict[str, Any]:
+    def get_history(
+        self,
+        prompt_id: str,
+        *,
+        request_timeout: float | None = None,
+    ) -> dict[str, Any]:
         prompt_id = self._validate_prompt_id(prompt_id)
-        result = self._request("GET", f"/history/{prompt_id}")
+        if request_timeout is None:
+            result = self._request("GET", f"/history/{prompt_id}")
+        else:
+            result = self._request(
+                "GET",
+                f"/history/{prompt_id}",
+                request_timeout=request_timeout,
+            )
         if not isinstance(result, dict):
             raise ComfyUIError("Unexpected response from ComfyUI history.")
         return result
@@ -159,8 +174,16 @@ class ComfyUIClient:
         self._validate_positive_finite(poll_interval, "poll_interval")
         self._validate_positive_finite(timeout, "timeout")
         deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            history = self.get_history(prompt_id)
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            # Bound each in-flight history request by the remaining generation
+            # budget so a slow server cannot overrun the caller's wait timeout.
+            history = self.get_history(
+                prompt_id,
+                request_timeout=min(self.timeout, remaining),
+            )
             entry = history.get(prompt_id)
             if isinstance(entry, dict):
                 status = entry.get("status", {})
@@ -270,6 +293,12 @@ class ComfyUIClient:
         timeout: float = 900.0,
         poll_interval: float = 1.0,
     ) -> tuple[str, list[Path]]:
+        """Submit, wait for, and save one workflow.
+
+        Calls on the same client may run concurrently: each call tracks its
+        own ComfyUI prompt ID and writes outputs under that ID. The server
+        still controls its own execution queue and resource scheduling.
+        """
         prompt_id = self.submit_prompt(workflow)
         entry = self.wait_for_completion(prompt_id, timeout=timeout, poll_interval=poll_interval)
         return prompt_id, self.download_images(entry, prompt_id, output_dir)

@@ -25,8 +25,13 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
 - [x] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
 - [x] Pass POST redirect exfiltration regressions for 307/308 on Windows CI (PR #6, run 49299856266).
+- [x] Verify two simultaneous generate calls preserve prompt and output isolation using a local HTTP test server.
+- [x] Cap history HTTP requests by the remaining generation wait deadline.
+- [x] Test connection errors, HTTP 503 responses, and non-retrying prompt submission.
+- [ ] Add a bounded, VRAM-aware generation queue; ComfyUI scheduling is currently delegated to the server.
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
+- [ ] Validate cancellation with multiple prompts on a live ComfyUI server; /interrupt remains global and cannot target one prompt.
 
 **Exit criteria:** one end-to-end local image generation flow works on a documented machine with predictable transport and response handling.
 
