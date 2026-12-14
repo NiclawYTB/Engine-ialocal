@@ -15,21 +15,23 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Implement a dependency-free local ComfyUI HTTP client.
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
-- [x] Restrict runtime URLs to loopback addresses.
-- [ ] Refuse HTTP redirects for all runtime requests (PR #6; awaiting Windows CI).
-- [ ] Add and pass a regression test proving redirect targets are not contacted (PR #6; CI pending).
 - [x] Document Windows setup and API workflow export.
-- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 for the main runtime baseline.
-- [ ] Bring history status payload validation from PR #7 onto main.
+- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 on the original runtime baseline.
+- [ ] Refuse HTTP redirects for all runtime requests (PR #6; Windows CI passed, awaiting review).
+- [ ] Add and pass a regression test proving redirect targets are not contacted (PR #6).
+- [ ] Add explicit ComfyUI interruption on CLI Ctrl+C (PR #8).
+- [ ] Validate prompt IDs before building history routes (PR #8).
+- [ ] Reject non-finite and non-positive timeout/poll values (PR #8).
+- [ ] Write downloaded image files atomically and clean up failed temporary writes (PR #8).
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
-**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
+**Exit criteria:** one end-to-end local image generation flow works on a documented machine with predictable transport and response handling.
 
 ## M2 — Hardware and backend capability layer
 
 - [x] Implement best-effort GPU identity/vendor/driver, CPU, OS, and system RAM inventory on the hardware-detection branch.
-- [x] Add a JSON CLI hardware report and graceful unavailable-field handling.
+- [x] Add a standalone JSON hardware report and graceful unavailable-field handling.
 - [x] Document DirectML, Vulkan, ROCm/HIP, and CPU constraints without claiming inference support.
 - [ ] Validate inventory on a real Windows 11 machine and RX 6650 XT.
 - [ ] Implement reliable dedicated VRAM capacity and usage detection.
