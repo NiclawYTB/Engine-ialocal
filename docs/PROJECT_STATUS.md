@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14
-> Status: The ComfyUI runtime reliability and concurrent-request safeguards are now merged into main. Hardware inventory, desktop UI, model discovery, and the refreshed project README remain in open pull requests.
+> Status: The ComfyUI runtime reliability and concurrent-request safeguards and the refreshed project README are merged into main. Hardware inventory, desktop UI, and model discovery remain in open pull requests.
 
 ## Repository snapshot
 
@@ -24,6 +24,7 @@
 - Concurrent `generate()` request isolation tests for prompt IDs, output bytes, and destination paths.
 - History request timeouts capped to the remaining generation wait budget. urllib socket timeouts are not strict wall-clock deadlines for slow-drip responses.
 - Windows Python 3.11/3.12 unit-test workflow.
+- README project vision, current feature-state, and Engine Battery System research-only documentation (PR #14).
 - Setup, architecture, and GPU compatibility documentation.
 
 ## Open pull requests
