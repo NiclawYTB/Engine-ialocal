@@ -2,37 +2,43 @@
 
 ## Current implementation
 
-The repository contains a small Python package under src/localai_engine.
+### Python runtime
 
-- comfyui.py: dependency-free HTTP adapter for a local ComfyUI server.
-- cli.py: developer CLI for checking the runtime and executing an API-format workflow.
-- tests/: unit tests for URL policy, workflow submission, history handling, and output saving.
+- `src/localai_engine/comfyui.py`: dependency-free HTTP adapter for local ComfyUI.
+- `src/localai_engine/cli.py`: CLI for runtime status and API-format workflow execution.
+- `tests/`: Python unit tests for URL policy, workflow submission, history handling, and output saving.
 
-The adapter is intentionally limited to loopback network addresses. It submits a workflow to ComfyUI, polls its history endpoint, and retrieves final image artifacts through its view endpoint.
+### Windows desktop
+
+- `src/`: React 18 + TypeScript UI, built with Vite and Tailwind CSS.
+- `src-tauri/`: Tauri 2 host and allowlisted native commands.
+- The overview provides a real ComfyUI status check through the existing `localai-engine status` CLI.
+- The native command validates loopback-only URLs and invokes the CLI without a shell.
+- The generation view currently edits and validates prompt, negative prompt, dimensions, steps, CFG, and seed. These settings can be saved locally; they are not yet translated into a ComfyUI workflow or submitted.
+- Models, gallery, and history pages are explicit empty states. They do not enumerate files or invent generation records.
+- Settings store the ComfyUI loopback address after a successful status check and store UI preferences locally.
+- GPU telemetry remains unavailable until a real backend source is integrated.
 
 ## Intended evolution
 
-    Windows Desktop UI
-             |
-    Local orchestration / application API
-             |
-    Runtime adapter interface
-             |
-    ComfyUI adapter (first implementation)
-             |
-    Local ComfyUI process and selected backend
-             |
-    Model files + generated image outputs
+    Windows Desktop UI (Tauri 2 + React)
+                 | Tauri IPC (allowlisted operations)
+       Local application orchestration
+                 | Python runtime API / CLI
+              ComfyUI adapter
+                 | Local ComfyUI + validated backend
+                 | Models + generated images + metadata
 
-The UI and orchestration layers are not implemented yet. Do not treat this diagram as a description of shipped features.
+The current desktop is a UI foundation. A dedicated application API or narrowly scoped native workflow command is required before the generation form can execute inference. The desktop must not become an arbitrary shell bridge or reimplement ComfyUI.
 
 ## Boundaries
 
-- Runtime adapters own communication with their respective inference engines.
+- Runtime adapters own communication with inference engines.
+- The desktop host exposes an allowlist of native operations; never arbitrary process execution.
 - The application core owns settings, generation jobs, output metadata, and future persistence.
-- The desktop UI must not directly manage model files or make assumptions about GPU backends.
-- Model weights and generated images stay on the user's machine unless a future explicitly enabled feature says otherwise.
+- The UI must not directly manage model files or assume GPU backends.
+- Model weights, prompts, and generated images stay local unless an explicitly enabled feature says otherwise.
 
 ## Deferred decisions
 
-The final desktop framework, long-running process manager, database schema, multi-backend abstraction, and installer remain open until the first local generation proof of concept is validated.
+The workflow-to-ComfyUI mapping, persistent application API, long-running process manager, database schema, model manager, monitoring source, and Windows installer remain open. Tauri bundling remains disabled until clean-machine packaging is validated.
