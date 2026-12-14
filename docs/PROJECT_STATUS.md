@@ -9,6 +9,7 @@
 - Visibility: Public
 - Default branch: main
 - Main HEAD synchronized into this PR branch: 78314e12876910e1f7f2a8e37731d409a476d496 (PR #6 redirect hardening preserved)
+- Feature branch HEAD at status update: c399470dffe6ab2a6005bd845f7937fb7e5ecea2
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
@@ -97,7 +98,9 @@ No GPU/backend combination is validated yet. DirectML is a candidate for a contr
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
 - Windows GitHub Actions run 49300174483 passed on Python 3.11 and 3.12 for the expanded reliability suite on PR #8.
 - PR #6's POST redirect regressions (307/308) passed on Windows in run 49299856266 on Python 3.11 and 3.12.
-- Previous PR #9 hardware suite passed on Windows for Python 3.11 and 3.12 (run 49300577096); this session added PCI ambiguity and explicit backend-state regression tests, which require a fresh CI run.
+- Latest PR validation run 49326873235 passed on Windows for Python 3.11 and 3.12; each job installed the editable package and passed all 27 unit tests.
+- Latest branch push run 49326854752 also passed on Windows for Python 3.11 and 3.12 (27 tests per job).
+- Earlier failed runs exposed a Python test-file line-continuation syntax error introduced during test expansion; it was corrected before the successful runs.
 - Windows CIM and DXGI adapter responses are simulated in automated tests; no physical Windows 11 host test has been performed.
 - The feature branch now contains a merge commit with current main and preserves the mainline ComfyUI redirect hardening from PR #6.
 - No live ComfyUI server or RX 6650 XT inference test has been performed.
