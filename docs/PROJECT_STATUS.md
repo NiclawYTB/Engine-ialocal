@@ -9,7 +9,6 @@
 - Visibility: Public
 - Default branch: main
 - Main HEAD synchronized into this PR branch: 78314e12876910e1f7f2a8e37731d409a476d496 (PR #6 redirect hardening preserved)
-- Feature branch HEAD at status update: c399470dffe6ab2a6005bd845f7937fb7e5ecea2
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
