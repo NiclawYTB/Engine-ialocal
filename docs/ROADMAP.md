@@ -23,7 +23,8 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Validate JSON content types and history/output response structures.
 - [x] Validate image response content types before saving.
 - [x] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
-- [ ] Pass the expanded reliability follow-up tests on Windows CI.
+- [x] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
+- [x] Pass POST redirect exfiltration regressions for 307/308 on Windows CI (PR #6, run 49299856266).
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
