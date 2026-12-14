@@ -27,3 +27,59 @@
 .done-text{color:#75d8b8!important}
 @media(max-width:900px){.generation-layout{grid-template-columns:1fr}}
 @media(max-width:520px){.form-grid{grid-template-columns:1fr}.form-grid .full-field{grid-column:auto}.resolution-preview{flex-wrap:wrap}.resolution-preview span{flex-basis:100%}}
+
+
+/* Light appearance, selected explicitly or inherited from Windows. */
+:root[data-theme="light"]{color-scheme:light;color:#20283a;background:#f3f6fb}
+:root[data-theme="light"] body{background:#f3f6fb;color:#20283a}
+:root[data-theme="light"] .shell{background:radial-gradient(ellipse at 75% -10%,#7868ef12,transparent 38%),#f3f6fb}
+:root[data-theme="light"] .sidebar{background:#fff;border-color:#e0e6f0}
+:root[data-theme="light"] .brand span{color:#8792a6}
+:root[data-theme="light"] .side-label{color:#8994a8}
+:root[data-theme="light"] .nav{color:#657188}
+:root[data-theme="light"] .nav.active{color:#5145a8;background:#efedff;box-shadow:inset 2px 0 #7967f5}
+:root[data-theme="light"] .nav small{color:#7a8497;border-color:#dce2ed}
+:root[data-theme="light"] .local-card{background:#effaf6;border-color:#cce9df;color:#238568}
+:root[data-theme="light"] .local-card b{color:#226c59}
+:root[data-theme="light"] .local-card span{color:#5d8c7e}
+:root[data-theme="light"] .version{color:#8792a6}
+:root[data-theme="light"] header{background:#ffffffd9;border-color:#e0e6f0}
+:root[data-theme="light"] .crumb{color:#748097}
+:root[data-theme="light"] .crumb i{color:#aab3c2}
+:root[data-theme="light"] .crumb b{color:#303b50}
+:root[data-theme="light"] .avatar{background:#efedff;color:#6557bd;border-color:#d8d2ff}
+:root[data-theme="light"] h1{color:#20283a}
+:root[data-theme="light"] .welcome p{color:#68758c}
+:root[data-theme="light"] .build-chip{background:#fff;border-color:#dfe5ef;color:#536078}
+:root[data-theme="light"] .build-chip b{border-color:#e1e6ef;color:#77839a}
+:root[data-theme="light"] .metrics article,:root[data-theme="light"] .panel{background:linear-gradient(145deg,#fff,#f9fbff);border-color:#e0e6f0;box-shadow:0 5px 18px #24304a0a}
+:root[data-theme="light"] .metrics label{color:#748097}
+:root[data-theme="light"] .metrics strong{color:#273249}
+:root[data-theme="light"] .metrics .muted{color:#9aa4b5}
+:root[data-theme="light"] .metrics p{color:#758198}
+:root[data-theme="light"] .panel-head p{color:#758198}
+:root[data-theme="light"] .panel-head>svg{color:#758198}
+:root[data-theme="light"] .field-label{color:#66738a}
+:root[data-theme="light"] .input-wrap,:root[data-theme="light"] .prompt-input,:root[data-theme="light"] .form-grid input,:root[data-theme="light"] .setting-select{background:#fff;border-color:#d7deea;color:#263249}
+:root[data-theme="light"] .input-wrap input{color:#263249}
+:root[data-theme="light"] .prompt-input::placeholder,:root[data-theme="light"] .form-grid input::placeholder{color:#9aa4b5}
+:root[data-theme="light"] .hint{color:#77839a}
+:root[data-theme="light"] .details{border-color:#e0e6f0}
+:root[data-theme="light"] pre{background:#f5f7fb;border-color:#dce3ee;color:#52617a}
+:root[data-theme="light"] .readiness>button{border-color:#e7ebf2}
+:root[data-theme="light"] .readiness b{color:#303b50}
+:root[data-theme="light"] .readiness span{color:#748097}
+:root[data-theme="light"] .readiness>button>svg:last-child{color:#8792a6}
+:root[data-theme="light"] .note{border-color:#e2e7f0;color:#6d7a91}
+:root[data-theme="light"] .empty-label{color:#78849a;border-color:#dce2ed}
+:root[data-theme="light"] .empty svg{background:#efedff;color:#7465d5}
+:root[data-theme="light"] .empty b{color:#303b50}
+:root[data-theme="light"] .empty span{color:#758198}
+:root[data-theme="light"] .sysrow{border-color:#e7ebf2;color:#6d7a91}
+:root[data-theme="light"] .sysrow b{color:#344057}
+:root[data-theme="light"] .secondary{background:#fff;border-color:#d7deea;color:#46536b}
+:root[data-theme="light"] .execution-notice{background:#fff8e9;border-color:#f0d7a6;color:#805b20}
+:root[data-theme="light"] .execution-notice span{color:#8b7044}
+:root[data-theme="light"] .validation-list{background:#fff1f1;border-color:#f1cccc}
+:root[data-theme="light"] .validation-list p{color:#a33d4b}
+:root[data-theme="light"] footer{border-color:#e0e6f0;color:#8792a6}
