@@ -11,7 +11,7 @@
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
-The initial runtime implementation was merged into main. As of this update, PRs #6, #8, #9, and #10 are open and unmerged. Model discovery is developed separately on feat/model-manager-discovery.
+The initial runtime implementation was merged into main. As of 2026-12-14, PRs #6, #8, #9, #10, #11, #12, and #13 are open and unmerged. Model discovery is developed separately on feat/model-manager-discovery (PR #12).
 
 ## 2. Product target
 
@@ -41,13 +41,13 @@ These are implemented code paths and documentation, not proof of a successful ge
 - [ ] GPU/backend detection owned by LocalAI Engine.
 - [ ] Desktop application / user interface.
 - [ ] Runtime process installation and lifecycle management.
-- [ ] Desktop model-manager UI and persisted model-directory settings.\n- [ ] Model metadata parsing, download/catalog integration, and safe installation workflows.
+- [ ] Desktop model-manager UI and persisted model-directory settings (Agent 3 / PRs #10–#11).\n- [ ] Deep model metadata/integrity inspection and safe, explicitly confirmed installation workflows.
 - [ ] Persistent generation queue, history, and settings.
 - [ ] Benchmarking and performance monitoring.
 - [ ] Windows installer / packaged release.
 - [ ] Repository license selection.
 
-## 5. Model discovery implementation on feat/model-manager-discovery\n\n- Added a read-only Python scanner for ComfyUI model categories, including checkpoints, LoRA, VAE, ControlNet/T2I adapters, embeddings, text encoders, diffusion models, and additional model families.\n- Uses ComfyUI's conventional model directories and legacy aliases (`clip`, `unet`, `t2i_adapter`).\n- Indexes filename, category, extension, size, UTC modification time, resolved path, and a basic read check; it does not deserialize or load weights.\n- Reports missing/unreadable directories and empty/unreadable files; does not create directories, download, or execute models.\n- Six model-scanner unit tests passed locally on Python in this session. Windows CI and full-suite validation are pending.\n- This is a core discovery library, not yet a desktop model manager; no model download feature is implemented.\n\n## 6. Architecture decisions
+## 5. Model discovery implementation on feat/model-manager-discovery (PR #12)\n\n- Added a read-only Python scanner for ComfyUI model categories, including checkpoints, LoRA, VAE, ControlNet/T2I adapters, embeddings, text encoders, diffusion models, and additional model families.\n- Uses ComfyUI's conventional model directories and legacy aliases (`clip`, `unet`, `t2i_adapter`).\n- Indexes filename, category, extension, size, UTC modification time, resolved path, and a basic read check; it does not deserialize or load weights.\n- Reports missing/unreadable directories and empty/unreadable files; does not create directories, download, or execute models.\n- Expanded scanner tests cover 250-file folders, outside-root file symlinks, Diffusers bundles, JSON serialization, bounded ComfyUI discovery, and Windows drive paths. CI results are pending.\n- This is a core discovery library, not yet a desktop model manager; no model download feature is implemented.\n\n- ComfyUI installation discovery uses source/layout markers and bounded search roots; it does not execute ComfyUI or scan entire drives.\n- Desktop consumers receive a JSON-friendly, read-only snapshot through `ModelScanResult.to_dict()`.\n\n## 6. Architecture decisions
 
 - Python core with a small ComfyUI adapter for the first runtime proof of concept.
 - Python standard library only for the initial client; no extra HTTP dependency.

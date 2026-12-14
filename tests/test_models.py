@@ -88,3 +88,83 @@ class ModelScannerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_scans_large_directory_without_loading_model_contents(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "checkpoints"
+            root.mkdir()
+            for index in range(250):
+                (root / f"model-{index:04}.safetensors").write_bytes(b"x")
+            result = ModelScanner({"checkpoints": root}).scan()
+            self.assertEqual(len(result.models), 250)
+            self.assertTrue(all(item.readable for item in result.models))
+            self.assertEqual(
+                [item.name for item in result.models],
+                sorted(item.name for item in result.models),
+            )
+
+    def test_reports_outside_file_symlinks_as_unreadable(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            root = base / "models"
+            outside = base / "outside.safetensors"
+            root.mkdir()
+            outside.write_bytes(b"private")
+            link = root / "outside.safetensors"
+            try:
+                link.symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("File symlinks are unavailable on this platform")
+            result = ModelScanner({"checkpoints": root}).scan()
+            self.assertEqual(len(result.models), 1)
+            self.assertFalse(result.models[0].readable)
+            self.assertIn("outside", result.models[0].issue.lower())
+
+    def test_diffusers_bundle_is_discovered_as_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "models" / "diffusers"
+            bundle = root / "sample-diffusion"
+            bundle.mkdir(parents=True)
+            (bundle / "model_index.json").write_text("{}", encoding="utf-8")
+            result = ModelScanner({"diffusers": root}).scan()
+            self.assertEqual(len(result.models), 1)
+            self.assertEqual(result.models[0].extension, "folder")
+            self.assertEqual(result.models[0].name, "sample-diffusion")
+            self.assertTrue(result.models[0].readable)
+
+    def test_scan_result_is_json_friendly(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "loras"
+            root.mkdir()
+            (root / "style.safetensors").write_bytes(b"weights")
+            payload = ModelScanner({"loras": root}).scan().to_dict()
+            self.assertEqual(payload["models"][0]["category"], "loras")
+            self.assertIsInstance(payload["models"][0]["path"], str)
+
+    def test_discovers_existing_comfyui_root(self) -> None:
+        from localai_engine.models import discover_comfyui_installations
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "ComfyUI"
+            (root / "models").mkdir(parents=True)
+            (root / "main.py").write_text("# marker", encoding="utf-8")
+            (root / "folder_paths.py").write_text("# marker", encoding="utf-8")
+            found = discover_comfyui_installations([Path(temporary)], max_depth=2)
+            self.assertEqual(len(found), 1)
+            self.assertEqual(found[0].root, root)
+            self.assertEqual(found[0].models_dir, root / "models")
+
+    def test_rejects_negative_discovery_depth(self) -> None:
+        from localai_engine.models import discover_comfyui_installations
+
+        with self.assertRaises(ValueError):
+            discover_comfyui_installations([], max_depth=-1)
+
+    def test_windows_drive_paths_are_accepted_on_windows(self) -> None:
+        import os
+
+        if os.name != "nt":
+            self.skipTest("Windows drive-path semantics require Windows")
+        scanner = ModelScanner({"checkpoints": r"C:\\AI\\ComfyUI\\models\\checkpoints"})
+        self.assertIsNotNone(scanner)

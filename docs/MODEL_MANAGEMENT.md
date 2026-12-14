@@ -18,9 +18,9 @@ The default directory map follows ComfyUI's `folder_paths.py` registry and retai
 | Upscalers | `upscale_models/` |
 | Text encoders | `text_encoders/`, legacy `clip/` |
 | Diffusion models | `diffusion_models/`, legacy `unet/` |
-| Other supported families | `clip_vision/`, `style_models/`, `hypernetworks/`, `vae_approx/`, `gligen/`, `photomaker/`, `model_patches/`, `audio_encoders/` |
+| Other supported families | `clip_vision/`, `style_models/`, `hypernetworks/`, `vae_approx/`, `gligen/`, `photomaker/`, `model_patches/`, `audio_encoders/`, `latent_upscale_models/`, `classifiers/`, `background_removal/`, `frame_interpolation/`, `geometry_estimation/`, `optical_flow/`, `detection/` |
 
-ComfyUI's standard weight-file extension set currently includes `.ckpt`, `.pt`, `.pt2`, `.bin`, `.pth`, `.safetensors`, `.pkl`, and `.sft`. The scanner uses the directory category as the primary type signal; extensions alone cannot distinguish a checkpoint from a LoRA or VAE. Folder-based Diffusers repositories and YAML config files are not indexed as individual weight files in this first increment.
+ComfyUI's standard weight-file extension set currently includes `.ckpt`, `.pt`, `.pt2`, `.bin`, `.pth`, `.safetensors`, `.pkl`, and `.sft`. The scanner uses the directory category as the primary type signal; extensions alone cannot distinguish a checkpoint from a LoRA or VAE. Diffusers repositories are indexed as folders when a `model_index.json` marker is present. YAML configuration files under `models/configs` are not model weights and are intentionally excluded. ComfyUI also registers non-weight locations such as custom nodes and datasets; these are not presented as installed models.
 
 References: [ComfyUI `folder_paths.py`](https://github.com/comfyorg/comfyui/blob/master/folder_paths.py) and [ComfyUI extra model paths example](https://github.com/comfyorg/comfyui/blob/master/extra_model_paths.yaml.example).
 
@@ -28,7 +28,7 @@ References: [ComfyUI `folder_paths.py`](https://github.com/comfyorg/comfyui/blob
 
 ```python
 from pathlib import Path
-from localai_engine.models import ModelScanner, default_model_directories
+from localai_engine.models import (\n    ModelScanner, default_model_directories,\n    discover_comfyui_installations, scan_comfyui_models,\n)
 
 scanner = ModelScanner(default_model_directories(Path(r"D:\\AI\\ComfyUI")))
 result = scanner.scan()
@@ -44,15 +44,15 @@ Callers can pass a mapping of category names to one or more **absolute** directo
 
 ## Indexed information and validation limits
 
-Each `ModelEntry` contains its display name, category, resolved path, relative path, extension, file size, UTC modification timestamp, a basic read check, and an optional issue. The scanner reads at most one byte from each candidate file to detect common I/O/permission failures. It does not calculate hashes, inspect tensor metadata, verify model architecture, or load weights into memory.
+Each `ModelEntry` contains its display name, category, resolved path, relative path, extension, file size, UTC modification timestamp, a basic read check, and an optional issue. The scanner reads at most one byte from each candidate file to detect common I/O/permission failures. It does not claim that corrupted or incompatible weight contents are valid. It does not calculate hashes, inspect tensor metadata, verify model architecture, or load weights into memory.
 
-Missing configured directories and directory traversal errors are returned as `directory_issues`. Empty or unreadable files remain visible with `readable=False` and a diagnostic. Unknown extensions are ignored.
+Missing configured directories and directory traversal errors are returned as `directory_issues`. Empty or unreadable files remain visible with `readable=False` and a diagnostic. Unknown extensions are ignored. Diffusers folders are recognized by `model_index.json`. The scanner does not parse tensor headers or validate model integrity: a truncated or malformed weight file may still be reported as readable if the basic filesystem read succeeds.
 
-## Path safety
+## ComfyUI installation discovery\n\n`discover_comfyui_installations()` checks common user folders and explicit ComfyUI-related environment paths with a bounded depth. It identifies an installation using the `main.py`, `folder_paths.py`, and `models/` markers. Pass explicit search roots to control discovery. The search does not follow symlinked directories, execute ComfyUI code, or scan entire drives implicitly.\n\nThe desktop integration boundary is read-only: call `scan_comfyui_models(root)` and serialize the immutable snapshot with `result.to_dict()`. This returns `models` and `directory_issues` arrays containing strings and primitive values suitable for a local IPC/API response.\n\n## Path safety
 
 - Relative configured paths are rejected; configuration must be explicit.
 - The scanner never creates missing directories.
-- Directory symlinks are not traversed.
+- Directory symlinks are not traversed during model scanning or installation discovery.\n- File symlinks resolving outside a configured model root are reported as unreadable.
 - Files resolving outside their configured root are marked unreadable.
 - The scanner performs no network requests and no writes.
 
