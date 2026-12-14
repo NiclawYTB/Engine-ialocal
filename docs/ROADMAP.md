@@ -12,6 +12,8 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 ## M1 — ComfyUI runtime proof of concept <in progress>
 
+The reliability safeguards below are proposed in PR #8 and remain unchecked until they are merged into main.
+
 - [x] Implement a dependency-free local ComfyUI HTTP client.
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
@@ -23,7 +25,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [ ] Validate JSON content types and history/output response structures.
 - [ ] Validate image response content types before saving.
 - [ ] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
-- [ ] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
+- [ ] Pass the expanded reliability follow-up tests on Windows CI (PR #8; the post-sync rerun is in progress).
 - [x] Pass POST redirect exfiltration regressions for 307/308 on Windows CI (PR #6, run 49299856266).
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
@@ -32,14 +34,16 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 ## M2 — Hardware and backend capability layer
 
-- [ ] Implement best-effort Windows GPU identity/vendor/driver, CPU, OS, and system RAM inventory.
-- [ ] Add standalone JSON hardware report and graceful unavailable-field handling.
+The inventory and backend-prerequisite implementation is proposed in PR #9; its Windows CI passes, but the work remains unchecked until merge.
+
+- [ ] Implement best-effort Windows GPU identity/vendor/driver, CPU, OS, and system RAM inventory (PR #9).
+- [ ] Add standalone JSON hardware report and graceful unavailable-field handling (PR #9).
 - [ ] Query dedicated VRAM capacity through DXGI when exact PCI vendor/device matching succeeds (proposed in PR #9; automated simulation only).
 - [ ] Reject conflicting DXGI capacities for duplicate PCI IDs instead of choosing an arbitrary adapter.
 - [ ] Expose separate prerequisite, experimental, runtime-initialization, and inference-validation fields for backend diagnostics.
 - [ ] Detect candidate DirectML/Vulkan/ROCm-HIP/CPU prerequisites without claiming inference support (proposed in PR #9).
 - [ ] Document backend constraints and the distinction between package detection and validated inference.
-- [ ] Pass the expanded Windows hardware and full repository suite on Python 3.11 and 3.12 (27 tests per job; PR run 49327201460).
+- [ ] Pass the expanded Windows hardware and full repository suite on Python 3.11 and 3.12 (27 tests per job; current PR run 49327409032 passed).
 - [ ] Validate DXGI VRAM capacity and AMD driver detection on a real Windows 11 RX 6650 XT.
 - [ ] Verify multi-adapter enumeration and PCI matching on physical hardware.
 - [ ] Add current dedicated/shared GPU memory usage monitoring.

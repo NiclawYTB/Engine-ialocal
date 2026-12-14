@@ -22,7 +22,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 
 ## 3. Implemented on main
 
-- [ ] Python package metadata and CLI entry point.
+- [x] Python package metadata and CLI entry point.
 - [x] Dependency-free ComfyUI HTTP client using Python standard library.
 - [x] Local runtime status check using ComfyUI system information.
 - [x] API-format workflow submission to ComfyUI.
@@ -35,14 +35,14 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 ## 4. Pending reliability improvements (feat/runtime-reliability, PR #8)
 
 - [ ] Add an explicit ComfyUI interrupt request and send it on CLI Ctrl+C during generation.
-- [x] Validate prompt IDs before using them in history routes.
-- [x] Reject zero, negative, NaN, and infinite request/poll/wait timeouts.
-- [x] Save downloaded images through same-directory temporary files and atomic replacement.
-- [x] Add regression tests for cancellation requests, unsafe IDs, invalid timing values, Windows-style filenames, and failed atomic replacement cleanup.
-- [x] Validate JSON response content types and reject malformed history status/output metadata.
-- [x] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
+- [ ] Validate prompt IDs before using them in history routes.
+- [ ] Reject zero, negative, NaN, and infinite request/poll/wait timeouts.
+- [ ] Save downloaded images through same-directory temporary files and atomic replacement.
+- [ ] Add regression tests for cancellation requests, unsafe IDs, invalid timing values, Windows-style filenames, and failed atomic replacement cleanup.
+- [ ] Validate JSON response content types and reject malformed history status/output metadata.
+- [ ] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
 
-These changes are present only on the open PR #8 branch and are not implemented on main. Earlier Windows run 49300174483 passed before the latest synchronization; a fresh Windows run is pending. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
+These changes are present only on the open PR #8 branch and are not implemented on main. Earlier run 49300174483 passed before synchronization. The subsequent run 49326453001 failed because two redirect tests passed the Thread target as a positional argument; the branch has since been corrected and synchronized, and fresh Windows CI runs 49353804737 and 49353818747 are in progress. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
 
 ## 5. Proposed hardware inventory and backend discovery (feat/hardware-detection, PR #9)
 
@@ -97,8 +97,8 @@ No GPU/backend combination is validated yet. DirectML is a candidate for a contr
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
 - Windows GitHub Actions run 49300174483 passed on Python 3.11 and 3.12 for the expanded reliability suite on PR #8.
 - PR #6's POST redirect regressions (307/308) passed on Windows in run 49299856266 on Python 3.11 and 3.12.
-- Latest PR validation run 49327201460 passed on Windows for Python 3.11 and 3.12; each job installed the editable package and passed all 27 unit tests.
-- Latest branch push run 49327190126 also passed on Windows for Python 3.11 and 3.12 (27 tests per job).
+- PR #9 validation run 49327409032 passed on Windows for Python 3.11 and 3.12; each job installed the editable package and passed all 27 unit tests.
+- Earlier branch push run 49327190126 also passed on Windows for Python 3.11 and 3.12 (27 tests per job).
 - Earlier failed runs exposed a Python test-file line-continuation syntax error introduced during test expansion; it was corrected before the successful runs.
 - Windows CIM and DXGI adapter responses are simulated in automated tests; no physical Windows 11 host test has been performed.
 - The feature branch now contains a merge commit with current main and preserves the mainline ComfyUI redirect hardening from PR #6.
