@@ -5,7 +5,12 @@ import {
   CircleHelp, Cpu, Gauge, History, ImagePlus, Layers3, LoaderCircle,
   Monitor, Network, Palette, RefreshCw, Settings2, ShieldCheck, Sparkles, Wifi, X,
 } from "lucide-react";
-import { DEFAULT_GENERATION_SETTINGS, validateGenerationSettings, type GenerationSettings } from "./lib/generation";
+import {
+  DEFAULT_GENERATION_SETTINGS,
+  restoreGenerationSettings,
+  validateGenerationSettings,
+  type GenerationSettings,
+} from "./lib/generation";
 import { validateLoopbackUrl, type RuntimeStatus } from "./lib/runtime";
 
 type Page = "overview" | "generate" | "models" | "gallery" | "history" | "settings";
@@ -18,12 +23,29 @@ const NAV: { id: Page; label: string; icon: typeof Gauge }[] = [
   { id: "settings", label: "Paramètres", icon: Settings2 },
 ];
 const DEFAULT_SERVER = "http://127.0.0.1:8188";
-function readServer(): string { try { return localStorage.getItem("localai.serverUrl") || DEFAULT_SERVER; } catch { return DEFAULT_SERVER; } }
+function readServer(): string {
+  try {
+    const saved = localStorage.getItem("localai.serverUrl");
+    return saved ? validateLoopbackUrl(saved) : DEFAULT_SERVER;
+  } catch {
+    return DEFAULT_SERVER;
+  }
+}
 function readGeneration(): GenerationSettings {
   try {
     const saved = localStorage.getItem("localai.generationSettings");
-    return saved ? { ...DEFAULT_GENERATION_SETTINGS, ...JSON.parse(saved) } : DEFAULT_GENERATION_SETTINGS;
-  } catch { return DEFAULT_GENERATION_SETTINGS; }
+    return saved ? restoreGenerationSettings(JSON.parse(saved)) : DEFAULT_GENERATION_SETTINGS;
+  } catch {
+    return DEFAULT_GENERATION_SETTINGS;
+  }
+}
+function readTheme(): string {
+  try {
+    const saved = localStorage.getItem("localai.theme");
+    return saved === "system" ? "system" : "dark";
+  } catch {
+    return "dark";
+  }
 }
 function PageTitle({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return <section className="welcome"><div><div className="eyebrow">— {eyebrow}</div><h1>{title}<span>.</span></h1><p>{description}</p></div><div className="build-chip"><i/>Desktop preview <b>0.1.0</b></div></section>;
@@ -40,7 +62,7 @@ export default function App() {
   const [details, setDetails] = useState(false);
   const [settings, setSettings] = useState<GenerationSettings>(readGeneration);
   const [savedNotice, setSavedNotice] = useState("");
-  const [theme, setTheme] = useState(() => { try { return localStorage.getItem("localai.theme") || "dark"; } catch { return "dark"; } });
+  const [theme, setTheme] = useState(readTheme);
   const normalized = useMemo(() => { try { return validateLoopbackUrl(serverUrl); } catch { return ""; } }, [serverUrl]);
   const generationErrors = validateGenerationSettings(settings);
   const current = NAV.find(item => item.id === page)!;
@@ -132,7 +154,7 @@ export default function App() {
                 <label>CFG scale<input type="number" min="0" max="30" step="0.5" value={settings.cfg} onChange={e => update("cfg", Number(e.target.value))}/></label>
                 <label className="full-field">Seed (facultatif)<input type="text" inputMode="numeric" placeholder="Aléatoire si vide" value={settings.seed} onChange={e => update("seed", e.target.value)}/></label>
               </div>
-              <div className="resolution-preview"><span>Résolution sélectionnée</span><b>{settings.width} × {settings.height}</b><small>{settings.width * settings.height > 0 ? (settings.width * settings.height / 1_000_000).toFixed(2) + " mégapixels" : "—"}</small></div>
+              <div className="resolution-preview"><span>Résolution sélectionnée</span><b>{settings.width} × {settings.height}</b><small>{(settings.width * settings.height / 1_000_000).toFixed(2)} mégapixels</small></div>
               {generationErrors.length > 0 && <div className="validation-list">{generationErrors.map(item => <p key={item}><AlertCircle/>{item}</p>)}</div>}
               {savedNotice && <div className="feedback success"><Check/>{savedNotice}</div>}
               <div className="actions wrap-actions"><button className="primary" onClick={saveGenerationSettings} disabled={generationErrors.length > 0}><Check/>Enregistrer les paramètres</button><button className="secondary" onClick={() => { setSettings(DEFAULT_GENERATION_SETTINGS); setSavedNotice(""); }}><RefreshCw/>Réinitialiser</button></div>
