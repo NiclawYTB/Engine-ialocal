@@ -42,17 +42,6 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 ## M3.5 — Model discovery foundation <in progress>
 
-- [x] Add a read-only scanner for ComfyUI checkpoint, LoRA, VAE, ControlNet, and related model folders.
-- [x] Recognize ComfyUI-supported weight extensions and legacy folder aliases.
-- [x] Report missing directories, empty/unreadable files, and path-safety issues.
-- [x] Add scanner unit tests and model-management documentation.
-- [ ] Integrate discovery with persisted settings and the desktop UI.
-- [ ] Add safe model metadata inspection and an explicitly user-confirmed download workflow.
-
-**Exit criteria:** users can configure model locations, inspect a truthful local inventory, and understand file validation status.
-
-## M3.5 — Model discovery foundation <in progress>
-
 - [x] Read-only scan of ComfyUI weight files and recognized model categories.
 - [x] Support ComfyUI weight extensions and legacy folder aliases.
 - [x] Detect Diffusers directory bundles using `model_index.json`.
