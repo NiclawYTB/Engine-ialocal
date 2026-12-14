@@ -63,10 +63,10 @@ Important limitation: the generation form currently edits, validates, and locall
 
 - [x] Remove unused `ArrowDownToLine`, `ArrowLeft`, and `FolderOpen` imports from `src/App.tsx`.
 - [x] Preserve the existing navigation, local settings, validation, and explicit unavailable states.
-- [ ] Re-run `npm test` and `npm run check` on the corrected PR head in CI.
-- [ ] Complete the inherited Windows Tauri compile check after Agent 5's native icon/resource fix reaches the PR #10 base branch.
+- [x] Windows CI run 49326575634, attempt 2: frontend unit tests passed; TypeScript check and Vite production build passed.
+- [ ] Complete the inherited Windows Tauri compile check; attempt 2 is currently running against the updated PR #10 base.
 
-The previous PR #11 workflow run passed all 13 frontend unit tests and failed only at TypeScript checking with TS6133 for those three imports. The Tauri compile step was skipped as a consequence; this is not evidence that the native build passes.
+The initial PR #11 run passed all 13 frontend unit tests and failed only at TypeScript checking with TS6133 for the three unused imports. In the corrected run, all frontend tests and the TypeScript/Vite production build pass. The first Tauri attempt failed because it checked out the older base before Agent 5's icon commit; attempt 2 is rerunning against the updated base. The UI also prevents saving generation settings while validation errors remain.
 
 ## 6. GPU compatibility
 
