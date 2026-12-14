@@ -40,7 +40,7 @@ No GPU/backend combination is validated by the mainline runtime.
 - Tests connection errors, HTTP 503, and no automatic retry of POST /prompt.
 - ComfyUI remains responsible for scheduling and VRAM contention; no bounded or VRAM-aware queue is implemented.
 - ComfyUI /interrupt is global and cannot guarantee cancellation of one selected generation among concurrent jobs.
-- This branch has been updated with the latest PR #8 code, including redirect blocking and bounded request timeouts. Fresh Windows CI is pending.
+- This branch has been updated with the latest PR #8 code, including redirect blocking and bounded request timeouts. Post-sync Windows CI run 49355135368 passed on Python 3.11 and 3.12.
 
 ## Other open integration work
 
@@ -64,11 +64,10 @@ No GPU/backend combination is validated by the mainline runtime.
 
 - Main runtime baseline and PR #6 redirect tests passed Windows Python 3.11/3.12 CI.
 - PR #8 synchronized Windows CI run 49353851140 passed Python 3.11/3.12.
-- PR #13's prior CI run 49320102965 passed 22 tests per Python version before it inherited the latest PR #8 changes.
+- PR #13 pre-sync run 49320102965 passed 22 tests per Python version; post-sync run 49355135368 passed on Python 3.11 and 3.12.
 - No live ComfyUI, physical GPU, or RX 6650 XT inference validation is claimed.
 
 ## Next integration sequence
 
-1. Pass full Windows Python 3.11/3.12 CI on this synchronized PR #13 head.
-2. Keep PR #13 stacked until PR #8 is integrated by the maintainer.
-3. Validate two workflows and cancellation semantics against a live ComfyUI server before making claims about runtime concurrency.
+1. Keep PR #13 stacked until PR #8 is integrated by the maintainer.
+2. Validate two workflows and cancellation semantics against a live ComfyUI server before making claims about runtime concurrency.
