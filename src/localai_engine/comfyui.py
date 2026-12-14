@@ -9,12 +9,19 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
 
 
 class ComfyUIError(RuntimeError):
     """Raised when the local ComfyUI runtime cannot complete an operation."""
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Prevent a loopback request from being redirected to a remote host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 class ComfyUIClient:
@@ -39,6 +46,7 @@ class ComfyUIClient:
             raise ValueError("timeout must be greater than zero.")
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self._opener = build_opener(_NoRedirectHandler())
 
     def _request(
         self,
@@ -58,7 +66,7 @@ class ComfyUIClient:
             headers["Content-Type"] = "application/json"
         request = Request(url, data=body, headers=headers, method=method)
         try:
-            with urlopen(request, timeout=self.timeout) as response:
+            with self._opener.open(request, timeout=self.timeout) as response:
                 content = response.read()
         except HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")[:1000]
