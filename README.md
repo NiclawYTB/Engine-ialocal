@@ -7,7 +7,7 @@ Open-source, local-first AI image generation engine for Windows 11, with AMD GPU
 ## Current capabilities
 
 - Check a local ComfyUI server's system information.
-- Report best-effort local GPU, CPU, RAM, Windows, and display-driver inventory with the hardware command.
+- Report best-effort GPU identity, PCI IDs, DXGI dedicated-memory capacity when available, driver version, CPU, RAM, Windows, and backend prerequisite observations.
 - Submit a ComfyUI API-format workflow.
 - Wait for execution history to report completion.
 - Download generated image outputs to a local folder.
@@ -30,7 +30,7 @@ Export a workflow from ComfyUI using Save (API Format), then run:
 
 See docs/COMFYUI_SETUP.md for the full setup and troubleshooting.
 
-The hardware report is best-effort. Dedicated VRAM can be unavailable and is deliberately not guessed from unreliable legacy Windows fields. Hardware detection does not validate an inference backend.
+Hardware reporting is best-effort. DXGI capacity is only reported after an exact PCI vendor/device match; otherwise VRAM remains null. Backend observations report prerequisites only and never claim that inference works. The ComfyUI process may use a separate Python environment.
 
 ## Development
 
@@ -40,7 +40,7 @@ No runtime dependencies are required for the initial Python client.
 
 ## Hardware support
 
-The AMD Radeon RX 6650 XT (8 GB) is the initial reference GPU, but no backend is marked as supported yet. See docs/GPU_COMPATIBILITY.md. ComfyUI connectivity or system detection does not prove successful inference.
+The AMD Radeon RX 6650 XT (8 GB) is the initial reference GPU, but no backend is marked as supported yet. See docs/GPU_COMPATIBILITY.md. ComfyUI connectivity, package detection, or GPU enumeration does not prove successful inference.
 
 ## Project documentation
 
