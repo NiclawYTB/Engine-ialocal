@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 from threading import Barrier, Lock, Thread
 from typing import Any, Mapping
@@ -119,8 +120,8 @@ class ComfyUIClientTests(unittest.TestCase):
             "http://127.0.0.1:8188/system_stats",
             503,
             "Service unavailable",
-            headers=None,
-            fp=__import__("io").BytesIO(b"temporary server failure"),
+            hdrs=None,
+            fp=BytesIO(b"temporary server failure"),
         )
         with patch("localai_engine.comfyui.urlopen", side_effect=http_error):
             with self.assertRaisesRegex(ComfyUIError, "HTTP 503"):
