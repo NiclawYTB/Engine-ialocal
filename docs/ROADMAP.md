@@ -1,68 +1,61 @@
 # Roadmap
 
-A milestone is complete only when its acceptance criteria are met and the status document is updated. Planned code is not counted as shipped behavior.
+A milestone is complete only when its acceptance criteria are met and the behavior is validated. Planned work is not counted as shipped behavior.
 
 ## M0 — MVP definition <done>
 
-- [x] Define the first user journey and Windows 11 target.
-- [x] Record the first runtime boundary in an architecture decision.
-- [x] Define local-only connection and model/data privacy expectations.
-
-**Exit criteria:** first workflow, architecture boundary, and privacy constraints documented.
+- [x] Define the first Windows 11 user journey and local-only expectations.
+- [x] Record the runtime boundary in an architecture decision.
 
 ## M1 — ComfyUI runtime proof of concept <in progress>
 
-- [x] Implement a dependency-free local ComfyUI HTTP client.
-- [x] Add CLI commands for runtime status and API-format workflow execution.
-- [x] Add history polling and image output retrieval.
-- [x] Document Windows setup and API workflow export.
-- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12.
-- [ ] Verify a live ComfyUI connection on Windows 11.
-- [ ] Generate and save one image on a documented test machine.
-
-**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
+- [x] Implement the local ComfyUI HTTP client and CLI.
+- [x] Submit API-format workflows, poll history, and retrieve outputs.
+- [x] Pass Python unit tests on Windows CI.
+- [ ] Verify a live ComfyUI connection and image generation on a documented Windows 11 machine.
 
 ## M2 — Hardware and backend capability layer
 
 - [ ] Detect GPU and available memory.
-- [ ] Represent backend availability and validation status separately.
-- [ ] Handle missing dependencies and out-of-memory errors clearly.
-- [ ] Validate the reference RX 6650 XT with a repeatable workflow.
-
-**Exit criteria:** users can see what is supported and why, without misleading compatibility claims.
+- [ ] Represent detected, available, experimental, and validated states separately.
+- [ ] Validate the reference RX 6650 XT with repeatable workflows.
 
 ## M3 — Windows desktop foundation <in progress>
 
-- [x] Select Tauri 2 + React + TypeScript + Vite + Tailwind CSS.
-- [x] Create the Tauri desktop host and React dashboard.
-- [x] Add a loopback-only connection check through the existing Python CLI.
-- [x] Add clear unavailable states for features not yet connected.
-- [x] Separate Vite and Vitest configuration to avoid duplicate Vite type identities.
-- [ ] Pass frontend tests, TypeScript production build, and Tauri compilation in Windows CI.
-- [ ] Verify a development desktop launch on Windows 11.
-- [ ] Validate clean-machine runtime discovery and desktop startup.
-- [ ] Add a reviewed npm lockfile and switch CI to `npm ci`.
+- [x] Tauri 2 + React + TypeScript + Vite + Tailwind CSS foundation.
+- [x] Real local ComfyUI status check through the existing CLI.
+- [x] Loopback-only URL validation and explicit error states.
+- [x] Overview, generation, models, gallery, history, and settings navigation.
+- [x] Generation parameter form with validation and local persistence.
+- [x] Honest empty states for features not connected to a data source.
+- [x] Separate Vite and Vitest configuration.
+- [ ] Fix Windows Tauri resource compilation (missing icon.ico at last CI run).
+- [ ] Pass complete Windows CI including Rust/Tauri compilation.
+- [ ] Verify native launch and clean-machine runtime discovery.
 
-**Exit criteria:** app can start, connect to the local runtime, and guide the user through setup.
+**Exit criteria:** Windows desktop app starts reliably, connects to local ComfyUI, and guides the user through the actual supported workflow.
 
 ## M4 — Image-generation workflow
 
-- [ ] Prompt and generation settings.
-- [ ] Queue, progress, and cancellation.
-- [ ] Save outputs and generation metadata.
+- [ ] Define and review a supported ComfyUI API workflow contract.
+- [ ] Connect validated generation settings to workflow input nodes.
+- [ ] Submit a workflow through a narrowly scoped local native operation.
+- [ ] Show queued/running/succeeded/failed states and support cancellation.
+- [ ] Save output images and generation metadata.
 - [ ] Browse and reproduce previous generations.
 
-**Exit criteria:** reliable core image-generation workflow.
+**Exit criteria:** an image can be generated from the desktop and recovered after app restart.
 
-## M5 — Reliability and release
+## M5 — Models, history, and release
 
-- [ ] Automated tests and CI.
-- [ ] Diagnostics and repeatable benchmarks.
-- [ ] Windows packaging and clean-machine validation.
-- [ ] User and contributor documentation.
+- [ ] Discover and safely import local checkpoints, LoRA, and VAE files.
+- [ ] Persist model metadata, settings, generation history, and output references.
+- [ ] Add monitoring only when real telemetry sources are available.
+- [ ] Add repeatable diagnostics and benchmarks.
+- [ ] Package and validate a Windows installer on a clean machine.
 
-**Exit criteria:** reproducible build and documented installation on Windows 11.
+**Exit criteria:** reproducible Windows release with real local model and generation management.
 
 ## Later
 
-Model catalog improvements, optional upscaling, advanced performance tuning, and optional LLM/token features after the image MVP is stable.
+Optional upscaling and LLM/token features after the image-generation MVP is reliable.
