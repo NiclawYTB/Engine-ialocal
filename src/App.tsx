@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
-  Activity, AlertCircle, ArrowDownToLine, ArrowLeft, ArrowUpRight, Check, ChevronDown,
-  CircleHelp, Cpu, FolderOpen, Gauge, History, ImagePlus, Layers3, LoaderCircle,
+  Activity, AlertCircle, ArrowUpRight, Check, ChevronDown,
+  CircleHelp, Cpu, Gauge, History, ImagePlus, Layers3, LoaderCircle,
   Monitor, Network, Palette, RefreshCw, Settings2, ShieldCheck, Sparkles, Wifi, X,
 } from "lucide-react";
 import { DEFAULT_GENERATION_SETTINGS, validateGenerationSettings, type GenerationSettings } from "./lib/generation";
