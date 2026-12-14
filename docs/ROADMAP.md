@@ -24,7 +24,9 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Validate image response content types before saving.
 - [x] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
 - [x] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
-- [x] Pass POST redirect exfiltration regressions for 307/308 on Windows CI (PR #6, run 49299856266).
+- [x] Refuse HTTP redirects for all runtime requests (PR #6 merged into main at 78314e1).
+- [x] Add GET and POST 307/308 redirect-target isolation regressions (PR #6, Windows CI run 49299856266; retained on PR #8 branch).
+- [ ] Re-run the complete Windows suite on the synchronized PR #8 head.
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
