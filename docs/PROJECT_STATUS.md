@@ -97,8 +97,8 @@ No GPU/backend combination is validated yet. DirectML is a candidate for a contr
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
 - Windows GitHub Actions run 49300174483 passed on Python 3.11 and 3.12 for the expanded reliability suite on PR #8.
 - PR #6's POST redirect regressions (307/308) passed on Windows in run 49299856266 on Python 3.11 and 3.12.
-- Latest PR validation run 49326873235 passed on Windows for Python 3.11 and 3.12; each job installed the editable package and passed all 27 unit tests.
-- Latest branch push run 49326854752 also passed on Windows for Python 3.11 and 3.12 (27 tests per job).
+- Latest PR validation run 49327201460 passed on Windows for Python 3.11 and 3.12; each job installed the editable package and passed all 27 unit tests.
+- Latest branch push run 49327190126 also passed on Windows for Python 3.11 and 3.12 (27 tests per job).
 - Earlier failed runs exposed a Python test-file line-continuation syntax error introduced during test expansion; it was corrected before the successful runs.
 - Windows CIM and DXGI adapter responses are simulated in automated tests; no physical Windows 11 host test has been performed.
 - The feature branch now contains a merge commit with current main and preserves the mainline ComfyUI redirect hardening from PR #6.
