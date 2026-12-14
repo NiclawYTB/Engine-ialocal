@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14  
-> Status: Initial Python runtime adapter implemented; automated tests pass; live ComfyUI and GPU validation pending.
+> Status: Python runtime and read-only ComfyUI model discovery implemented on feature branches; open PRs remain unmerged; live ComfyUI and GPU validation pending.
 
 ## 1. Repository snapshot
 
@@ -11,7 +11,7 @@
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
-The first implementation is on the feature branch feat/comfyui-runtime-poc. It has not been merged into main yet.
+The initial runtime implementation was merged into main. As of this update, PRs #6, #8, #9, and #10 are open and unmerged. Model discovery is developed separately on feat/model-manager-discovery.
 
 ## 2. Product target
 
@@ -41,13 +41,13 @@ These are implemented code paths and documentation, not proof of a successful ge
 - [ ] GPU/backend detection owned by LocalAI Engine.
 - [ ] Desktop application / user interface.
 - [ ] Runtime process installation and lifecycle management.
-- [ ] Model manager and model storage UX.
+- [ ] Desktop model-manager UI and persisted model-directory settings.\n- [ ] Model metadata parsing, download/catalog integration, and safe installation workflows.
 - [ ] Persistent generation queue, history, and settings.
 - [ ] Benchmarking and performance monitoring.
 - [ ] Windows installer / packaged release.
 - [ ] Repository license selection.
 
-## 5. Architecture decisions
+## 5. Model discovery implementation on feat/model-manager-discovery\n\n- Added a read-only Python scanner for ComfyUI model categories, including checkpoints, LoRA, VAE, ControlNet/T2I adapters, embeddings, text encoders, diffusion models, and additional model families.\n- Uses ComfyUI's conventional model directories and legacy aliases (`clip`, `unet`, `t2i_adapter`).\n- Indexes filename, category, extension, size, UTC modification time, resolved path, and a basic read check; it does not deserialize or load weights.\n- Reports missing/unreadable directories and empty/unreadable files; does not create directories, download, or execute models.\n- Six model-scanner unit tests passed locally on Python in this session. Windows CI and full-suite validation are pending.\n- This is a core discovery library, not yet a desktop model manager; no model download feature is implemented.\n\n## 6. Architecture decisions
 
 - Python core with a small ComfyUI adapter for the first runtime proof of concept.
 - Python standard library only for the initial client; no extra HTTP dependency.
@@ -57,17 +57,17 @@ These are implemented code paths and documentation, not proof of a successful ge
 
 See docs/ARCHITECTURE.md and docs/adr/0001-comfyui-runtime.md.
 
-## 6. GPU compatibility
+## 7. GPU compatibility
 
 No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm/HIP, and CPU inference must not be described as supported until tested. See docs/GPU_COMPATIBILITY.md for the required evidence.
 
-## 7. Validation performed
+## 8. Validation performed
 
 - Repository instructions, status, roadmap, README, source tree, branches, commits, pull requests, and issues were inspected before implementation.
 - GitHub Actions run 49295222776 completed successfully on Windows for Python 3.11 and Python 3.12; package installation and all unit tests passed in both jobs.
 - No live ComfyUI server was available for integration testing.
 - No RX 6650 XT generation or performance test has been performed.
 
-## 8. Next recommended task
+## 9. Next recommended task
 
 Install and start ComfyUI on a Windows 11 machine and validate the CLI against a minimal API-format workflow. Record the exact GPU, driver, ComfyUI version, backend, model, image settings, and output before updating the compatibility matrix.
