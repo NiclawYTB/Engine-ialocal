@@ -1,37 +1,47 @@
 # Roadmap
 
-This roadmap describes intended work. A milestone is complete only when its acceptance criteria are met and the status document is updated.
+A milestone is complete only when its acceptance criteria are met and the status document is updated. Planned code is not counted as shipped behavior.
 
-## M0 — MVP definition
-- [ ] Define the first user journey and supported Windows versions.
-- [ ] Record architecture decisions and runtime integration boundary.
-- [ ] Define privacy, model storage, and error-handling expectations.
+## M0 — MVP definition <done>
 
-**Exit criteria:** architecture and MVP scope documented; no unsupported GPU claims.
+- [x] Define the first user journey and Windows 11 target.
+- [x] Record the first runtime boundary in an architecture decision.
+- [x] Define local-only connection and model/data privacy expectations.
 
-## M1 — Image runtime proof of concept
-- [ ] Evaluate local image-generation runtimes for Windows.
-- [ ] Establish a reproducible install/start/health-check flow.
-- [ ] Submit one prompt and save one generated image.
-- [ ] Record exact GPU, driver, runtime, model, settings, and results.
+**Exit criteria:** first workflow, architecture boundary, and privacy constraints documented.
 
-**Exit criteria:** one end-to-end local generation flow works on a documented test machine.
+## M1 — ComfyUI runtime proof of concept <in progress>
+
+- [x] Implement a dependency-free local ComfyUI HTTP client.
+- [x] Add CLI commands for runtime status and API-format workflow execution.
+- [x] Add history polling and image output retrieval.
+- [x] Document Windows setup and API workflow export.
+- [ ] Pass automated unit tests in Windows CI.
+- [ ] Verify a live ComfyUI connection on Windows 11.
+- [ ] Generate and save one image on a documented test machine.
+
+**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
 
 ## M2 — Hardware and backend capability layer
+
 - [ ] Detect GPU and available memory.
 - [ ] Represent backend availability and validation status separately.
 - [ ] Handle missing dependencies and out-of-memory errors clearly.
+- [ ] Validate the reference RX 6650 XT with a repeatable workflow.
 
 **Exit criteria:** users can see what is supported and why, without misleading compatibility claims.
 
 ## M3 — Windows desktop foundation
+
+- [ ] Select the desktop framework after the runtime proof of concept.
 - [ ] Create the desktop shell and app settings.
-- [ ] Connect UI to the local orchestration/runtime layer.
+- [ ] Connect UI to the local runtime layer.
 - [ ] Add clear startup, connection, and runtime error states.
 
 **Exit criteria:** app can start, connect to the local runtime, and guide the user through setup.
 
 ## M4 — Image-generation workflow
+
 - [ ] Prompt and generation settings.
 - [ ] Queue, progress, and cancellation.
 - [ ] Save outputs and generation metadata.
@@ -40,6 +50,7 @@ This roadmap describes intended work. A milestone is complete only when its acce
 **Exit criteria:** reliable core image-generation workflow.
 
 ## M5 — Reliability and release
+
 - [ ] Automated tests and CI.
 - [ ] Diagnostics and repeatable benchmarks.
 - [ ] Windows packaging and clean-machine validation.
@@ -48,4 +59,5 @@ This roadmap describes intended work. A milestone is complete only when its acce
 **Exit criteria:** reproducible build and documented installation on Windows 11.
 
 ## Later
-- Model catalog improvements, optional upscaling, advanced performance tuning, and optional LLM/token features after the image MVP is stable.
+
+Model catalog improvements, optional upscaling, advanced performance tuning, and optional LLM/token features after the image MVP is stable.
