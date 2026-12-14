@@ -131,7 +131,7 @@ class ComfyUIClientTests(unittest.TestCase):
                 pass
 
         redirect_server = ThreadingHTTPServer(("127.0.0.1", 0), RedirectHandler)
-        redirect_thread = Thread(target_server.serve_forever, daemon=True)
+        redirect_thread = Thread(target=redirect_server.serve_forever, daemon=True)
         redirect_thread.start()
         try:
             client = ComfyUIClient(f"http://127.0.0.1:{redirect_server.server_port}")
