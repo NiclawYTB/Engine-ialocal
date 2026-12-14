@@ -16,11 +16,16 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
 - [x] Document Windows setup and API workflow export.
-- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12.
+- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 on the original runtime baseline.
+- [x] Add explicit ComfyUI interruption on CLI Ctrl+C (ComfyUI's interrupt is global, not prompt-specific).
+- [x] Validate prompt IDs before building history routes.
+- [x] Reject non-finite and non-positive timeout/poll values.
+- [x] Write downloaded image files atomically and clean up failed temporary writes.
+- [ ] Pass the reliability follow-up tests on Windows CI.
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
-**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
+**Exit criteria:** one end-to-end local image generation flow works on a documented machine with predictable transport and response handling.
 
 ## M2 — Hardware and backend capability layer
 

@@ -29,6 +29,8 @@ def _parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = _parser().parse_args()
+    client: ComfyUIClient | None = None
+    generation_started = False
     try:
         client = ComfyUIClient(args.server, timeout=args.request_timeout)
         if args.command == "status":
@@ -39,6 +41,7 @@ def main() -> int:
         workflow = json.loads(args.workflow.read_text(encoding="utf-8"))
         if not isinstance(workflow, dict):
             raise ValueError("Workflow JSON root must be an object.")
+        generation_started = True
         prompt_id, images = client.generate(
             workflow,
             output_dir=args.output,
@@ -47,6 +50,16 @@ def main() -> int:
         )
         print(json.dumps({"prompt_id": prompt_id, "images": [str(path) for path in images]}, indent=2))
         return 0
+    except KeyboardInterrupt:
+        if client is not None and generation_started:
+            try:
+                client.interrupt()
+                print("Generation interrupted; ComfyUI was asked to stop its currently executing prompt.", file=sys.stderr)
+            except ComfyUIError as exc:
+                print(f"Generation interrupted, but ComfyUI could not be notified: {exc}", file=sys.stderr)
+        else:
+            print("Interrupted.", file=sys.stderr)
+        return 130
     except (ComfyUIError, OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

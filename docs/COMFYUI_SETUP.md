@@ -32,7 +32,7 @@ From the repository root in PowerShell:
     python -m pip install --upgrade pip
     python -m pip install -e .
 
-No Python runtime dependencies are required by the first client.
+No Python runtime dependencies are required for the first client.
 
 ## Check the connection
 
@@ -44,9 +44,22 @@ The command prints the system information returned by ComfyUI. It does not certi
 
     localai-engine --server http://127.0.0.1:8188 generate --workflow .\workflows\first-image-api.json --output .\output
 
-The command submits the workflow, waits for its history entry to report completion, and downloads image outputs into output.
+The command submits the workflow, waits for completion, and downloads image outputs into output. Use a valid API-format workflow that references a model installed in ComfyUI.
 
-You can increase the wait limit with --timeout 1800. Use a valid API-format workflow that references a model installed in ComfyUI.
+You can increase the wait limit with --timeout 1800.
+
+## Interrupt a generation
+
+Press Ctrl+C while the CLI is waiting for a generation. The CLI sends ComfyUI's POST /interrupt request and exits with status code 130.
+
+Important: ComfyUI's /interrupt endpoint stops the currently executing prompt globally; it is not scoped to the prompt ID submitted by LocalAI Engine. Do not use this prototype's interrupt action when other clients are sharing the same ComfyUI server.
+
+## Reliability behavior
+
+- Runtime requests have a finite, positive timeout.
+- Prompt IDs are validated before they are inserted into history URLs.
+- Image downloads are written to a temporary file in the destination directory and atomically moved into place, so interrupted writes do not leave partial final images.
+- Connection, HTTP, invalid JSON, and workflow errors are surfaced as actionable CLI messages.
 
 ## Troubleshooting
 

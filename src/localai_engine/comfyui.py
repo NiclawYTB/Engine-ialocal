@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import math
+import os
 import re
+import tempfile
 import time
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, Mapping
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
@@ -35,10 +38,24 @@ class ComfyUIClient:
             parsed.port
         except ValueError as exc:
             raise ValueError("ComfyUI URL contains an invalid port.") from exc
-        if timeout <= 0:
-            raise ValueError("timeout must be greater than zero.")
+        self._validate_positive_finite(timeout, "timeout")
         self.base_url = base_url.rstrip("/")
-        self.timeout = timeout
+        self.timeout = float(timeout)
+
+    @staticmethod
+    def _validate_positive_finite(value: float, name: str) -> None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{name} must be a finite number greater than zero.")
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be a finite number greater than zero.")
+
+    @staticmethod
+    def _validate_prompt_id(prompt_id: str) -> str:
+        # ComfyUI creates UUID-like IDs. Keep this as one URL path segment:
+        # never let a malformed ID add query parameters or extra route segments.
+        if not isinstance(prompt_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", prompt_id):
+            raise ValueError("prompt_id must contain only letters, numbers, underscores, or hyphens.")
+        return prompt_id
 
     def _request(
         self,
@@ -98,13 +115,24 @@ class ComfyUIClient:
         prompt_id = result.get("prompt_id")
         if not isinstance(prompt_id, str) or not prompt_id:
             raise ComfyUIError("ComfyUI did not return a prompt_id.")
-        return prompt_id
+        try:
+            return self._validate_prompt_id(prompt_id)
+        except ValueError as exc:
+            raise ComfyUIError(f"ComfyUI returned an invalid prompt_id: {exc}") from exc
 
     def get_history(self, prompt_id: str) -> dict[str, Any]:
+        prompt_id = self._validate_prompt_id(prompt_id)
         result = self._request("GET", f"/history/{prompt_id}")
         if not isinstance(result, dict):
             raise ComfyUIError("Unexpected response from ComfyUI history.")
         return result
+
+    def interrupt(self) -> None:
+        """Interrupt ComfyUI's currently executing prompt.
+
+        ComfyUI's /interrupt endpoint is global; it does not target prompt_id.
+        """
+        self._request("POST", "/interrupt", expect_json=False)
 
     def wait_for_completion(
         self,
@@ -113,8 +141,9 @@ class ComfyUIClient:
         poll_interval: float = 1.0,
         timeout: float = 900.0,
     ) -> dict[str, Any]:
-        if poll_interval <= 0 or timeout <= 0:
-            raise ValueError("poll_interval and timeout must be greater than zero.")
+        prompt_id = self._validate_prompt_id(prompt_id)
+        self._validate_positive_finite(poll_interval, "poll_interval")
+        self._validate_positive_finite(timeout, "timeout")
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             history = self.get_history(prompt_id)
@@ -152,6 +181,7 @@ class ComfyUIClient:
         prompt_id: str,
         output_dir: str | Path = "output",
     ) -> list[Path]:
+        prompt_id = self._validate_prompt_id(prompt_id)
         records = self._image_records(history_entry)
         if not records:
             raise ComfyUIError("The workflow completed but produced no image outputs.")
@@ -160,9 +190,10 @@ class ComfyUIClient:
         safe_prompt_id = re.sub(r"[^a-zA-Z0-9_-]", "_", prompt_id)
         saved: list[Path] = []
         for index, (node_id, metadata) in enumerate(records, start=1):
-            filename = Path(metadata["filename"]).name
+            raw_filename = metadata["filename"]
+            filename = Path(PureWindowsPath(raw_filename).name).name
             if not filename or filename in {".", ".."}:
-                filename = "image.png"
+                raise ComfyUIError("ComfyUI returned an invalid image filename.")
             query = {
                 "filename": filename,
                 "subfolder": str(metadata.get("subfolder") or ""),
@@ -172,7 +203,23 @@ class ComfyUIClient:
             suffix = Path(filename).suffix or ".png"
             safe_node_id = re.sub(r"[^a-zA-Z0-9_-]", "_", node_id)
             target = destination / f"{safe_prompt_id}_{safe_node_id}_{index}{suffix}"
-            target.write_bytes(content)
+            temporary_path: Path | None = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    mode="wb",
+                    prefix=f".{target.name}.",
+                    suffix=".tmp",
+                    dir=destination,
+                    delete=False,
+                ) as temporary_file:
+                    temporary_path = Path(temporary_file.name)
+                    temporary_file.write(content)
+                    temporary_file.flush()
+                os.replace(temporary_path, target)
+            except OSError:
+                if temporary_path is not None:
+                    temporary_path.unlink(missing_ok=True)
+                raise
             saved.append(target)
         return saved
 
