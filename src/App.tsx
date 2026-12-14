@@ -135,7 +135,7 @@ export default function App() {
               <div className="resolution-preview"><span>Résolution sélectionnée</span><b>{settings.width} × {settings.height}</b><small>{settings.width * settings.height > 0 ? (settings.width * settings.height / 1_000_000).toFixed(2) + " mégapixels" : "—"}</small></div>
               {generationErrors.length > 0 && <div className="validation-list">{generationErrors.map(item => <p key={item}><AlertCircle/>{item}</p>)}</div>}
               {savedNotice && <div className="feedback success"><Check/>{savedNotice}</div>}
-              <div className="actions wrap-actions"><button className="primary" onClick={saveGenerationSettings}><Check/>Enregistrer les paramètres</button><button className="secondary" onClick={() => { setSettings(DEFAULT_GENERATION_SETTINGS); setSavedNotice(""); }}><RefreshCw/>Réinitialiser</button></div>
+              <div className="actions wrap-actions"><button className="primary" onClick={saveGenerationSettings} disabled={generationErrors.length > 0}><Check/>Enregistrer les paramètres</button><button className="secondary" onClick={() => { setSettings(DEFAULT_GENERATION_SETTINGS); setSavedNotice(""); }}><RefreshCw/>Réinitialiser</button></div>
               <div className="execution-notice"><AlertCircle/><div><b>Génération non connectée</b><span>Le runtime actuel accepte des workflows ComfyUI exportés en API. L'interface ne possède pas encore de convertisseur de ces réglages vers un workflow. Aucun lancement fictif n'est proposé.</span></div></div>
               <button className="primary disabled-action" disabled title="En attente de l'adaptateur de workflow"><Sparkles/>Générer une image — bientôt disponible</button>
             </article>
