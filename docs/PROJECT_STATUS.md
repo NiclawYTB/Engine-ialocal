@@ -36,6 +36,7 @@
 - Generation settings persist locally and cannot be saved while invalid.
 - Models, gallery, and history remain honest empty states.
 - Image execution remains disabled because there is no reviewed mapping from the UI fields to a ComfyUI API workflow.
+- QA blocker: the current PR #11 diff removes the `cargo test --manifest-path src-tauri/Cargo.toml` step added by the latest PR #10 workflow. This would drop the native Rust unit-test gate from the stacked desktop workflow. QA requested the Tauri/build owner preserve that step; PR #10's own run 49355909738 is testing it. Do not approve #11 until the workflow diff is reconciled.
 - Windows workflow 49354579552 has passed frontend tests, TypeScript/Vite production build, and cargo check; Tauri executable build is still running.
 
 ## Other open integration work
