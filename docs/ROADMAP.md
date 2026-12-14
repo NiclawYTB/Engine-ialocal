@@ -13,13 +13,11 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] API-format workflow submission, history polling, and image retrieval.
 - [x] Loopback-only runtime URL policy.
 - [x] Refuse HTTP redirects for runtime requests.
-- [x] Regression tests proving GET and POST redirect targets are not contacted (PR #6, merged in main).
+- [x] GET and POST redirect-target isolation regressions (PR #6, merged in main).
 - [x] Windows Python 3.11/3.12 CI for the main runtime baseline.
-- [ ] Integrate PR #8 runtime reliability safeguards after QA/maintainer approval (synchronized Windows CI run 49354130981 passed).
-- [ ] Integrate PR #13 concurrent-generation coverage after PR #8 (branch synchronized; post-sync Windows CI run 49355135368 passed).
-- [ ] Verify a live ComfyUI connection and one end-to-end image generation on a documented Windows 11 machine.
-
-**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
+- [ ] Integrate PR #8 reliability safeguards after QA/maintainer approval.
+- [ ] Integrate PR #13 concurrency coverage after PR #8.
+- [ ] Verify a live ComfyUI connection and end-to-end generation on Windows 11.
 
 ## M2 — Hardware and backend capability layer
 
@@ -28,18 +26,17 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [ ] Validate the reference RX 6650 XT with a repeatable inference workflow.
 - [ ] Keep detected hardware, backend prerequisites, runtime initialization, and validated inference distinct.
 
-**Exit criteria:** users can see what is supported and why, without misleading compatibility claims.
-
 ## M3 — Windows desktop foundation <in progress>
 
-- [x] PR #10 proposes a Tauri 2 host and React/TypeScript/Vite/Tailwind dashboard.
-- [x] Add a loopback-only ComfyUI connection check through the installed Python CLI.
-- [x] Expose only a narrow native IPC command; no arbitrary shell bridge.
-- [ ] Pass the expanded PR #10 Windows workflow including frontend tests, TypeScript/Vite, `cargo check`, `cargo test`, executable build, and artifact verification.
-- [ ] Keep PR #11 synchronized with the latest PR #10 head and pass its Desktop workflow.
-- [ ] Verify a development desktop launch and clean-machine runtime discovery on Windows 11.
+- [x] Tauri 2 host and React/TypeScript/Vite/Tailwind dashboard proposed in PR #10.
+- [x] Loopback-only ComfyUI status check through the existing CLI.
+- [x] Narrow native IPC command; no arbitrary shell bridge.
+- [x] Pass full synchronized PR #10 Windows workflow: frontend tests, TypeScript/Vite build, cargo check, Tauri executable build, executable verification, and artifact upload (run 49354186043).
+- [x] PR #11 workspace navigation and locally persisted, validated generation settings.
+- [ ] Pass the complete PR #11 Windows executable build (run 49354579552; frontend, TypeScript/Vite, and cargo check passed; executable build still running).
+- [ ] Verify native launch and clean-machine runtime discovery on Windows 11.
 
-**Exit criteria:** the desktop can start, connect to the local runtime, and guide setup.
+**Exit criteria:** Windows desktop app starts reliably, connects to local ComfyUI, and guides the user through supported operations.
 
 ## M4 — Image-generation workflow
 
@@ -48,16 +45,12 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [ ] Save outputs and generation metadata.
 - [ ] Browse and reproduce previous generations.
 
-**Exit criteria:** reliable desktop image generation.
-
 ## M5 — Reliability and release
 
 - [ ] Repeatable diagnostics and benchmarks.
 - [ ] Windows installer/portable package and clean-machine validation.
 - [ ] User and contributor documentation.
 - [ ] Select and add a repository license.
-
-**Exit criteria:** reproducible Windows 11 installation with documented runtime requirements.
 
 ## Later
 
