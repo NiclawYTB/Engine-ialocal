@@ -53,8 +53,8 @@ def main() -> int:
     except KeyboardInterrupt:
         if client is not None and generation_started:
             try:
-                client.interrupt()
-                print("Generation interrupted; ComfyUI was asked to stop its currently executing prompt.", file=sys.stderr)
+                client.interrupt_active()
+                print("Generation interrupted; ComfyUI was asked to interrupt its only tracked generation.", file=sys.stderr)
             except ComfyUIError as exc:
                 print(f"Generation interrupted, but ComfyUI could not be notified: {exc}", file=sys.stderr)
         else:

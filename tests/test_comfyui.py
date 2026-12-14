@@ -17,6 +17,9 @@ from unittest.mock import patch
 from localai_engine.comfyui import ComfyUIClient, ComfyUIError
 
 
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"test-image-payload"
+
+
 class FakeComfyUIClient(ComfyUIClient):
     def __init__(self, responses: list[Any]):
         super().__init__()
@@ -80,6 +83,10 @@ class ComfyUIClientTests(unittest.TestCase):
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
                     body = b'{"broken":'
+                elif self.path == "/invalid-image":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/png")
+                    body = b"not-an-image"
                 else:
                     self.send_response(200)
                     self.send_header("Content-Type", "text/plain")
@@ -99,6 +106,8 @@ class ComfyUIClientTests(unittest.TestCase):
                 client.system_stats()
             with self.assertRaisesRegex(ComfyUIError, "invalid JSON"):
                 client._request("GET", "/bad-json")
+            with self.assertRaisesRegex(ComfyUIError, "invalid image data"):
+                client._request("GET", "/invalid-image", expect_json=False, expected_content_type="image/")
             entry = {"outputs": {"9": {"images": [{"filename": "result.png"}]}}}
             with tempfile.TemporaryDirectory() as tmp:
                 with self.assertRaisesRegex(ComfyUIError, "unexpected content type"):
@@ -273,17 +282,40 @@ class ComfyUIClientTests(unittest.TestCase):
         entry = {"outputs": {"9": {"images": [{"filename": "result.png", "subfolder": "", "type": "output"}]}}}
         self.assertEqual(ComfyUIClient._image_records(entry), [("9", entry["outputs"]["9"]["images"][0])])
 
+    def test_missing_image_is_reported_as_an_http_error(self):
+        class MissingImageHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_error(404, "image not found")
+
+            def log_message(self, format, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), MissingImageHandler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            client = ComfyUIClient(f"http://127.0.0.1:{server.server_port}")
+            entry = {"outputs": {"9": {"images": [{"filename": "missing.png"}]}}}
+            with tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaisesRegex(ComfyUIError, "HTTP 404"):
+                    client.download_images(entry, "job-123", tmp)
+                self.assertEqual(list(Path(tmp).iterdir()), [])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
     def test_downloads_image_to_requested_directory(self):
-        client = FakeComfyUIClient([b"fake-png-data"])
+        client = FakeComfyUIClient([PNG_BYTES])
         entry = {"outputs": {"9": {"images": [{"filename": "result.png", "subfolder": "", "type": "output"}]}}}
         with tempfile.TemporaryDirectory() as tmp:
             files = client.download_images(entry, "job-123", tmp)
             self.assertEqual(len(files), 1)
-            self.assertEqual(files[0].read_bytes(), b"fake-png-data")
+            self.assertEqual(files[0].read_bytes(), PNG_BYTES)
             self.assertEqual(files[0].parent, Path(tmp))
 
     def test_failed_atomic_replace_cleans_temporary_file(self):
-        client = FakeComfyUIClient([b"fake-png-data"])
+        client = FakeComfyUIClient([PNG_BYTES])
         entry = {"outputs": {"9": {"images": [{"filename": "result.png"}]}}}
         with tempfile.TemporaryDirectory() as tmp:
             with patch("localai_engine.comfyui.os.fsync", side_effect=OSError("disk error")):
@@ -292,7 +324,7 @@ class ComfyUIClientTests(unittest.TestCase):
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_windows_style_filename_is_reduced_to_a_basename(self):
-        client = FakeComfyUIClient([b"image"])
+        client = FakeComfyUIClient([PNG_BYTES])
         entry = {"outputs": {"9": {"images": [{"filename": r"..\outside\result.png"}]}}}
         with tempfile.TemporaryDirectory() as tmp:
             files = client.download_images(entry, "job-123", tmp)
@@ -325,7 +357,7 @@ class ComfyUIClientTests(unittest.TestCase):
                     self.send_error(503, "concurrent submission barrier failed")
                     return
                 with state_lock:
-                    images[prompt_id] = f"image:{tag}".encode("ascii")
+                    images[prompt_id] = PNG_BYTES + tag.encode("ascii")
                 self._send_json({"prompt_id": prompt_id})
 
             def do_GET(self):
@@ -391,14 +423,58 @@ class ComfyUIClientTests(unittest.TestCase):
                 self.assertEqual({prompt_id for prompt_id, _ in results}, {"prompt_alpha", "prompt_beta"})
                 output_by_id = {prompt_id: paths[0].read_bytes() for prompt_id, paths in results}
                 self.assertEqual(output_by_id, {
-                    "prompt_alpha": b"image:alpha",
-                    "prompt_beta": b"image:beta",
+                    "prompt_alpha": PNG_BYTES + b"alpha",
+                    "prompt_beta": PNG_BYTES + b"beta",
                 })
                 self.assertEqual(len({paths[0] for _, paths in results}), 2)
         finally:
             server.shutdown()
             server.server_close()
             server_thread.join(timeout=2)
+
+    def test_missing_prompt_id_from_server_is_reported(self):
+        client = FakeComfyUIClient([{"number": 1}])
+        with self.assertRaisesRegex(ComfyUIError, "did not return a prompt_id"):
+            client.submit_prompt({"1": {"class_type": "SaveImage", "inputs": {}}})
+
+    def test_interrupt_active_refuses_ambiguous_concurrent_generations(self):
+        client = FakeComfyUIClient([b""])
+        client._active_prompt_ids.update({"job-alpha", "job-beta"})
+        with self.assertRaisesRegex(ComfyUIError, "multiple generations are active"):
+            client.interrupt_active()
+        self.assertEqual(client.calls, [])
+
+    def test_interrupt_active_targets_only_single_tracked_generation(self):
+        client = FakeComfyUIClient([b""])
+        client._active_prompt_ids.add("job-alpha")
+        self.assertEqual(client.interrupt_active(), "job-alpha")
+        self.assertEqual(client.calls, [("POST", "/interrupt", None, False)])
+        self.assertEqual(client._active_prompt_ids, set())
+
+    def test_json_response_size_limit_is_enforced(self):
+        class LargeHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = b'{"ok": true, "padding": "0123456789"}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), LargeHandler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            client = ComfyUIClient(f"http://127.0.0.1:{server.server_port}", max_json_response_bytes=12)
+            with self.assertRaisesRegex(ComfyUIError, "safety limit"):
+                client.system_stats()
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
 
     def test_empty_workflow_is_rejected(self):
         with self.assertRaises(ValueError):

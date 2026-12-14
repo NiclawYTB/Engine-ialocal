@@ -20,6 +20,8 @@ A milestone is complete only when its acceptance criteria are met. Planned work 
 - [x] Image content-type checks and atomic output writes with fsync and cleanup.
 - [x] Explicit CLI Ctrl+C interruption through ComfyUI's global `/interrupt` endpoint (not prompt-specific).
 - [x] Concurrent `generate()` request isolation coverage and history-request timeout capping.
+- [ ] Bound HTTP JSON/image response sizes and validate image signatures (implemented in open PR #18; Windows Python 3.11/3.12 CI passed).
+- [ ] Guard the global ComfyUI interrupt endpoint against ambiguous concurrent jobs (implemented in open PR #18; awaiting CI/review).
 - [ ] Verify a live ComfyUI connection and one end-to-end image generation on a documented Windows 11 machine.
 
 **Exit criteria:** one end-to-end local image generation flow works on a documented machine.

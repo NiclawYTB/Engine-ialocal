@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import re
 import tempfile
+import threading
 import time
 from pathlib import Path, PureWindowsPath
 from typing import Any, Mapping
@@ -14,6 +16,17 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
+
+logger = logging.getLogger(__name__)
+
+_JSON_RESPONSE_LIMIT = 8 * 1024 * 1024
+_IMAGE_RESPONSE_LIMIT = 128 * 1024 * 1024
+_IMAGE_SIGNATURES = {
+    "image/png": (b"\x89PNG\r\n\x1a\n",),
+    "image/jpeg": (b"\xff\xd8\xff",),
+    "image/gif": (b"GIF87a", b"GIF89a"),
+    "image/webp": (b"RIFF",),
+}
 
 
 class ComfyUIError(RuntimeError):
@@ -30,7 +43,14 @@ class _NoRedirectHandler(HTTPRedirectHandler):
 class ComfyUIClient:
     """HTTP client for ComfyUI's prompt, history and image routes."""
 
-    def __init__(self, base_url: str = "http://127.0.0.1:8188", timeout: float = 15.0):
+    def __init__(
+        self,
+        base_url: str = "http://127.0.0.1:8188",
+        timeout: float = 15.0,
+        *,
+        max_json_response_bytes: int = _JSON_RESPONSE_LIMIT,
+        max_image_response_bytes: int = _IMAGE_RESPONSE_LIMIT,
+    ):
         parsed = urlsplit(base_url.rstrip("/"))
         if parsed.scheme not in {"http", "https"}:
             raise ValueError("ComfyUI URL must use http or https.")
@@ -46,8 +66,15 @@ class ComfyUIClient:
         except ValueError as exc:
             raise ValueError("ComfyUI URL contains an invalid port.") from exc
         self._validate_positive_finite(timeout, "timeout")
+        self._validate_positive_integer(max_json_response_bytes, "max_json_response_bytes")
+        self._validate_positive_integer(max_image_response_bytes, "max_image_response_bytes")
         self.base_url = base_url.rstrip("/")
         self.timeout = float(timeout)
+        self.max_json_response_bytes = max_json_response_bytes
+        self.max_image_response_bytes = max_image_response_bytes
+        self._active_lock = threading.Lock()
+        self._active_prompt_ids: set[str] = set()
+        self._pending_submissions = 0
 
     @staticmethod
     def _validate_positive_finite(value: float, name: str) -> None:
@@ -57,12 +84,27 @@ class ComfyUIClient:
             raise ValueError(f"{name} must be a finite number greater than zero.")
 
     @staticmethod
+    def _validate_positive_integer(value: int, name: str) -> None:
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ValueError(f"{name} must be a positive integer.")
+
+    @staticmethod
     def _validate_prompt_id(prompt_id: str) -> str:
-        # ComfyUI creates UUID-like IDs. Keep this as one URL path segment:
-        # never let a malformed ID add query parameters or extra route segments.
         if not isinstance(prompt_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", prompt_id):
             raise ValueError("prompt_id must contain only letters, numbers, underscores, or hyphens.")
         return prompt_id
+
+    @staticmethod
+    def _validate_image_payload(content: bytes, content_type: str) -> None:
+        signatures = _IMAGE_SIGNATURES.get(content_type)
+        if signatures is None:
+            raise ComfyUIError(f"ComfyUI returned an unsupported image format: {content_type or 'unknown'}.")
+        if not any(content.startswith(signature) for signature in signatures):
+            raise ComfyUIError(
+                f"ComfyUI returned invalid image data for {content_type}; the file signature does not match."
+            )
+        if content_type == "image/webp" and content[8:12] != b"WEBP":
+            raise ComfyUIError("ComfyUI returned invalid WebP image data.")
 
     def _request(
         self,
@@ -78,34 +120,55 @@ class ComfyUIClient:
         url = f"{self.base_url}{path}"
         if query:
             url = f"{url}?{urlencode(query)}"
-        body = None if payload is None else json.dumps(payload).encode("utf-8")
+        try:
+            body = None if payload is None else json.dumps(payload).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise ComfyUIError(f"Workflow request could not be encoded as JSON: {exc}") from exc
         headers = {"Accept": "application/json" if expect_json else "image/*"}
         if body is not None:
             headers["Content-Type"] = "application/json"
         effective_timeout = self.timeout if request_timeout is None else request_timeout
         self._validate_positive_finite(effective_timeout, "request_timeout")
+        response_limit = self.max_json_response_bytes if expect_json else self.max_image_response_bytes
         request = Request(url, data=body, headers=headers, method=method)
+        logger.debug("ComfyUI request started: %s %s (timeout=%.3fs)", method, path, effective_timeout)
         try:
-            # urllib follows redirects by default. Explicitly disable that behavior:
-            # even a loopback server must not be able to forward prompts/workflows.
             opener = build_opener(_NoRedirectHandler())
             with opener.open(request, timeout=effective_timeout) as response:
-                content = response.read()
-                content_type = response.headers.get_content_type() if response.headers else ""
+                response_headers = response.headers
+                content_type = response_headers.get_content_type() if response_headers else ""
+                declared_length = response_headers.get("Content-Length") if response_headers else None
+                if declared_length is not None:
+                    try:
+                        if int(declared_length) > response_limit:
+                            raise ComfyUIError(
+                                f"ComfyUI response for {path} exceeds the {response_limit}-byte safety limit."
+                            )
+                    except ValueError as exc:
+                        raise ComfyUIError(f"ComfyUI returned an invalid Content-Length for {path}.") from exc
+                content = response.read(response_limit + 1)
+                if len(content) > response_limit:
+                    raise ComfyUIError(
+                        f"ComfyUI response for {path} exceeds the {response_limit}-byte safety limit."
+                    )
         except HTTPError as exc:
             if 300 <= exc.code < 400:
+                logger.warning("ComfyUI redirect refused for %s", path)
                 raise ComfyUIError(
                     "ComfyUI attempted an HTTP redirect; redirects are disabled to keep all data local."
                 ) from exc
-            detail = exc.read().decode("utf-8", errors="replace")[:1000]
+            detail = exc.read(1001).decode("utf-8", errors="replace")[:1000]
+            logger.warning("ComfyUI returned HTTP %s for %s", exc.code, path)
             raise ComfyUIError(f"ComfyUI returned HTTP {exc.code}: {detail}") from exc
+        except ComfyUIError:
+            raise
         except (URLError, TimeoutError, OSError) as exc:
+            logger.warning("ComfyUI request failed for %s: %s", path, exc)
             raise ComfyUIError(
                 f"Cannot reach ComfyUI at {self.base_url}. Start the local server and check its address. ({exc})"
             ) from exc
-        if expect_json and not (
-            content_type == "application/json" or content_type.endswith("+json")
-        ):
+
+        if expect_json and not (content_type == "application/json" or content_type.endswith("+json")):
             raise ComfyUIError(
                 f"ComfyUI returned an unexpected content type for {path}: "
                 f"{content_type or 'missing Content-Type'}."
@@ -116,11 +179,16 @@ class ComfyUIClient:
                 f"{content_type or 'missing Content-Type'}."
             )
         if not expect_json:
+            if expected_content_type == "image/":
+                self._validate_image_payload(content, content_type)
+            logger.debug("ComfyUI response received: %s (%d bytes)", path, len(content))
             return content
         try:
-            return json.loads(content.decode("utf-8"))
+            result = json.loads(content.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ComfyUIError(f"ComfyUI returned invalid JSON for {path}.") from exc
+        logger.debug("ComfyUI JSON response received: %s (%d bytes)", path, len(content))
+        return result
 
     def system_stats(self) -> dict[str, Any]:
         result = self._request("GET", "/system_stats")
@@ -151,31 +219,40 @@ class ComfyUIClient:
         except ValueError as exc:
             raise ComfyUIError(f"ComfyUI returned an invalid prompt_id: {exc}") from exc
 
-    def get_history(
-        self,
-        prompt_id: str,
-        *,
-        request_timeout: float | None = None,
-    ) -> dict[str, Any]:
+    def get_history(self, prompt_id: str, *, request_timeout: float | None = None) -> dict[str, Any]:
         prompt_id = self._validate_prompt_id(prompt_id)
-        if request_timeout is None:
-            result = self._request("GET", f"/history/{prompt_id}")
-        else:
-            result = self._request(
-                "GET",
-                f"/history/{prompt_id}",
-                request_timeout=request_timeout,
-            )
+        result = self._request("GET", f"/history/{prompt_id}", request_timeout=request_timeout)
         if not isinstance(result, dict):
             raise ComfyUIError("Unexpected response from ComfyUI history.")
         return result
 
     def interrupt(self) -> None:
-        """Interrupt ComfyUI's currently executing prompt.
-
-        ComfyUI's /interrupt endpoint is global; it does not target prompt_id.
-        """
+        """Call ComfyUI's global interrupt endpoint (not prompt-specific)."""
         self._request("POST", "/interrupt", expect_json=False)
+
+    def interrupt_active(self) -> str:
+        """Interrupt only when this client has exactly one tracked generation."""
+        # Keep the lock through the global request so another submission cannot
+        # enter the client between the safety check and ComfyUI's interrupt.
+        with self._active_lock:
+            if self._pending_submissions:
+                raise ComfyUIError(
+                    "Cannot safely interrupt while a generation is being submitted. "
+                    "ComfyUI exposes only a global interrupt endpoint."
+                )
+            if not self._active_prompt_ids:
+                raise ComfyUIError("No active generation is available to interrupt.")
+            if len(self._active_prompt_ids) != 1:
+                raise ComfyUIError(
+                    "Cannot safely interrupt: multiple generations are active on this client. "
+                    "ComfyUI exposes only a global interrupt endpoint."
+                )
+            prompt_id = next(iter(self._active_prompt_ids))
+            try:
+                self.interrupt()
+            finally:
+                self._active_prompt_ids.discard(prompt_id)
+            return prompt_id
 
     def wait_for_completion(
         self,
@@ -192,13 +269,7 @@ class ComfyUIClient:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
-            # Bound a single history request by the remaining wait budget.
-            # urllib's timeout is an inactivity timeout, not a strict wall-clock
-            # deadline if the server slowly trickles response data.
-            history = self.get_history(
-                prompt_id,
-                request_timeout=min(self.timeout, remaining),
-            )
+            history = self.get_history(prompt_id, request_timeout=min(self.timeout, remaining))
             entry = history.get(prompt_id)
             if isinstance(entry, dict):
                 status = entry.get("status", {})
@@ -295,9 +366,13 @@ class ComfyUIClient:
                 os.replace(temporary_path, target)
             except BaseException:
                 if temporary_path is not None:
-                    temporary_path.unlink(missing_ok=True)
+                    try:
+                        temporary_path.unlink(missing_ok=True)
+                    except OSError:
+                        logger.exception("Could not remove temporary image file %s", temporary_path)
                 raise
             saved.append(target)
+            logger.info("Saved ComfyUI image to %s (%d bytes)", target, len(content))
         return saved
 
     def generate(
@@ -308,6 +383,25 @@ class ComfyUIClient:
         timeout: float = 900.0,
         poll_interval: float = 1.0,
     ) -> tuple[str, list[Path]]:
-        prompt_id = self.submit_prompt(workflow)
-        entry = self.wait_for_completion(prompt_id, timeout=timeout, poll_interval=poll_interval)
-        return prompt_id, self.download_images(entry, prompt_id, output_dir)
+        with self._active_lock:
+            self._pending_submissions += 1
+        try:
+            prompt_id = self.submit_prompt(workflow)
+        except BaseException:
+            with self._active_lock:
+                self._pending_submissions -= 1
+            raise
+        with self._active_lock:
+            self._pending_submissions -= 1
+            self._active_prompt_ids.add(prompt_id)
+        interrupted = False
+        try:
+            entry = self.wait_for_completion(prompt_id, timeout=timeout, poll_interval=poll_interval)
+            return prompt_id, self.download_images(entry, prompt_id, output_dir)
+        except KeyboardInterrupt:
+            interrupted = True
+            raise
+        finally:
+            if not interrupted:
+                with self._active_lock:
+                    self._active_prompt_ids.discard(prompt_id)

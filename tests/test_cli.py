@@ -26,8 +26,8 @@ class CliInterruptionTests(unittest.TestCase):
                     with contextlib.redirect_stderr(stderr):
                         result = main()
         self.assertEqual(result, 130)
-        client.interrupt.assert_called_once_with()
-        self.assertIn("was asked to stop", stderr.getvalue())
+        client.interrupt_active.assert_called_once_with()
+        self.assertIn("was asked to interrupt", stderr.getvalue())
 
     def test_ctrl_c_reports_when_comfyui_cannot_be_notified(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -37,7 +37,7 @@ class CliInterruptionTests(unittest.TestCase):
                 with patch("localai_engine.cli.ComfyUIClient") as client_class:
                     client = client_class.return_value
                     client.generate.side_effect = KeyboardInterrupt
-                    client.interrupt.side_effect = ComfyUIError("server unavailable")
+                    client.interrupt_active.side_effect = ComfyUIError("server unavailable")
                     stderr = io.StringIO()
                     with contextlib.redirect_stderr(stderr):
                         result = main()
