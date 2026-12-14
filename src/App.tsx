@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   Activity, AlertCircle, ArrowUpRight, Check, ChevronDown,
@@ -12,6 +12,7 @@ import {
   type GenerationSettings,
 } from "./lib/generation";
 import { validateLoopbackUrl, type RuntimeStatus } from "./lib/runtime";
+import { resolveTheme, type ThemePreference } from "./lib/theme";
 
 type Page = "overview" | "generate" | "models" | "gallery" | "history" | "settings";
 const NAV: { id: Page; label: string; icon: typeof Gauge }[] = [
@@ -39,10 +40,10 @@ function readGeneration(): GenerationSettings {
     return DEFAULT_GENERATION_SETTINGS;
   }
 }
-function readTheme(): string {
+function readTheme(): ThemePreference {
   try {
     const saved = localStorage.getItem("localai.theme");
-    return saved === "system" ? "system" : "dark";
+    return saved === "light" || saved === "system" ? saved : "dark";
   } catch {
     return "dark";
   }
@@ -62,7 +63,19 @@ export default function App() {
   const [details, setDetails] = useState(false);
   const [settings, setSettings] = useState<GenerationSettings>(readGeneration);
   const [savedNotice, setSavedNotice] = useState("");
-  const [theme, setTheme] = useState(readTheme);
+  const [theme, setTheme] = useState<ThemePreference>(readTheme);
+  useEffect(() => {
+    const systemPreference = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      const resolved = resolveTheme(theme, systemPreference.matches);
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.style.colorScheme = resolved;
+    };
+    applyTheme();
+    if (theme !== "system") return;
+    systemPreference.addEventListener("change", applyTheme);
+    return () => systemPreference.removeEventListener("change", applyTheme);
+  }, [theme]);
   const normalized = useMemo(() => { try { return validateLoopbackUrl(serverUrl); } catch { return ""; } }, [serverUrl]);
   const generationErrors = validateGenerationSettings(settings);
   const current = NAV.find(item => item.id === page)!;
@@ -90,7 +103,7 @@ export default function App() {
       setSavedNotice("Paramètres enregistrés sur cet appareil.");
     } catch { setSavedNotice("Impossible d'enregistrer les paramètres dans le stockage local."); }
   }
-  function saveTheme(value: string) {
+  function saveTheme(value: ThemePreference) {
     setTheme(value);
     try { localStorage.setItem("localai.theme", value); } catch { /* Optional browser storage. */ }
   }
@@ -168,7 +181,7 @@ export default function App() {
         {page === "history" && <><PageTitle eyebrow="JOURNAL" title="Historique" description="Consulte les générations passées et leurs paramètres."/><section className="panel"><EmptyState icon={History} title="Historique non disponible" description="L'enregistrement des tâches et des prompts sera ajouté avec la file de génération persistante."/></section></>}
         {page === "settings" && <><PageTitle eyebrow="APPLICATION" title="Paramètres" description="Configure la connexion et les préférences de l'application."/>
           <section className="columns"><article className="panel"><div className="panel-head"><div><label>01 / RUNTIME</label><h2>Connexion ComfyUI</h2><p>Adresse du serveur local uniquement.</p></div><div className="panel-icon"><Network/></div></div><label className="field-label" htmlFor="settings-server">ADRESSE DU SERVEUR</label><div className="input-wrap"><Network/><input id="settings-server" value={serverUrl} onChange={e => { setServerUrl(e.target.value); setStatus(null); setError(""); }}/>{normalized ? <Check className="input-check"/> : <AlertCircle className="input-check"/>}</div><div className="hint">L'adresse sera sauvegardée après un test de connexion réussi.</div>{error && <div className="feedback error"><X/>{error}</div>}{status && <div className="feedback success"><Check/>Connexion confirmée.</div>}<div className="actions"><button className="primary" onClick={checkRuntime} disabled={checking || !normalized}>{checking ? <LoaderCircle className="spin"/> : <Wifi/>}{checking ? "Vérification..." : "Tester et enregistrer"}</button></div></article>
-            <article className="panel"><div className="panel-head"><div><label>02 / APPARENCE</label><h2>Préférences</h2><p>Préférences enregistrées localement.</p></div><div className="panel-icon purple"><Monitor/></div></div><label className="field-label" htmlFor="theme">THÈME DE L'APPLICATION</label><select id="theme" className="setting-select" value={theme} onChange={e => saveTheme(e.target.value)}><option value="dark">Sombre</option><option value="system">Suivre Windows (préférence enregistrée, adaptation système à venir)</option></select><div className="sysrow"><span>Stockage</span><b>LocalStorage du profil desktop</b></div><div className="sysrow"><span>Télémétrie cloud</span><b className="done-text">Désactivée</b></div><div className="note"><ShieldCheck/>Les réglages d'interface ne quittent pas cet appareil.</div></article>
+            <article className="panel"><div className="panel-head"><div><label>02 / APPARENCE</label><h2>Préférences</h2><p>Préférences enregistrées localement.</p></div><div className="panel-icon purple"><Monitor/></div></div><label className="field-label" htmlFor="theme">THÈME DE L'APPLICATION</label><select id="theme" className="setting-select" value={theme} onChange={e => saveTheme(e.target.value)}><option value="dark">Sombre</option><option value="light">Clair</option><option value="system">Automatique — suivre Windows</option></select><div className="sysrow"><span>Stockage</span><b>LocalStorage du profil desktop</b></div><div className="sysrow"><span>Télémétrie cloud</span><b className="done-text">Désactivée</b></div><div className="note"><ShieldCheck/>Les réglages d'interface ne quittent pas cet appareil.</div></article>
           </section>
         </>}
         <footer><span>LOCALAI ENGINE　/　OPEN SOURCE PROJECT</span><span>Conçu pour fonctionner hors ligne <ShieldCheck/></span></footer>
