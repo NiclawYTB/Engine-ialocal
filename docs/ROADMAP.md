@@ -25,7 +25,7 @@ The reliability safeguards below are proposed in PR #8 and remain unchecked unti
 - [ ] Validate JSON content types and history/output response structures.
 - [ ] Validate image response content types before saving.
 - [ ] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
-- [ ] Pass the expanded reliability follow-up tests on Windows CI (PR #8; the post-sync rerun is in progress).
+- [x] Pass the expanded reliability follow-up tests on Windows CI after syncing PR #8 with main (run 49353851140; Python 3.11 and 3.12).
 - [x] Pass POST redirect exfiltration regressions for 307/308 on Windows CI (PR #6, run 49299856266).
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
