@@ -53,19 +53,6 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 **Exit criteria:** users can locate ComfyUI installations and inspect a truthful local model inventory without modifying model files.
 
-## M3.5 — Model discovery foundation <in progress>
-
-- [x] Read-only scan of ComfyUI weight files and recognized model categories.
-- [x] Support ComfyUI weight extensions and legacy folder aliases.
-- [x] Detect Diffusers directory bundles using `model_index.json`.
-- [x] Bounded discovery of existing ComfyUI installations.
-- [x] Expose a JSON-serializable read-only inventory for desktop IPC.
-- [x] Add large-directory, symlink, Diffusers, discovery, and Windows path regression tests.
-- [ ] Integrate discovery with persisted settings and the desktop UI (Agent 3).
-- [ ] Add deep metadata/integrity validation without loading untrusted weights.
-
-**Exit criteria:** users can locate ComfyUI installations and inspect a truthful local model inventory without modifying model files.
-
 ## M4 — Image-generation workflow
 
 - [ ] Prompt and generation settings.
