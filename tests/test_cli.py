@@ -27,7 +27,7 @@ class CliInterruptionTests(unittest.TestCase):
                         result = main()
         self.assertEqual(result, 130)
         client.interrupt.assert_called_once_with()
-        self.assertIn("asked ComfyUI to stop", stderr.getvalue())
+        self.assertIn("was asked to stop", stderr.getvalue())
 
     def test_ctrl_c_reports_when_comfyui_cannot_be_notified(self):
         with tempfile.TemporaryDirectory() as tmp:
