@@ -31,6 +31,39 @@ class HardwareDetectionTests(unittest.TestCase):
         self.assertEqual(hardware._match_dxgi_memory("PCI\\VEN_1002&DEV_73FE", adapters), (None, None, None))
         self.assertEqual(hardware._match_dxgi_memory(None, adapters), (None, None, None))
 
+    def test_dxgi_matching_is_case_insensitive_and_handles_multiple_adapters(self):
+        adapters = [
+            {"name": "NVIDIA adapter", "vendor_id": "10DE", "device_id": "2684", "dedicated_memory_bytes": 17179869184},
+            {"name": "AMD RX 6650 XT", "vendor_id": "1002", "device_id": "73FF", "dedicated_memory_bytes": 8589934592},
+        ]
+        self.assertEqual(
+            hardware._match_dxgi_memory("PCI\\\\VEN_1002&DEV_73ff", adapters),
+            (8589934592, "DXGI_IDXGIAdapter1.GetDesc1", "AMD RX 6650 XT"),
+        )
+
+    def test_dxgi_duplicate_pci_matches_with_conflicting_capacity_are_rejected(self):
+        adapters = [
+            {"name": "AMD adapter A", "vendor_id": "1002", "device_id": "73FF", "dedicated_memory_bytes": 8589934592},
+            {"name": "AMD adapter B", "vendor_id": "1002", "device_id": "73FF", "dedicated_memory_bytes": 4294967296},
+        ]
+        self.assertEqual(
+            hardware._match_dxgi_memory("PCI\\\\VEN_1002&DEV_73FF", adapters),
+            (None, None, None),
+        )
+
+    def test_backend_report_separates_detection_prerequisites_and_validation(self):
+        with patch.object(hardware, "_find_spec", side_effect=lambda name: name == "torch_directml"), \\
+             patch.object(hardware, "_find_library", return_value=False):
+            backends = hardware.detect_backend_candidates()
+        by_name = {item.name: item for item in backends}
+        directml = by_name["directml"]
+        self.assertEqual(directml.detection_status, "detected_unvalidated")
+        self.assertEqual(directml.availability_status, "prerequisites_detected")
+        self.assertTrue(directml.experimental)
+        self.assertFalse(directml.runtime_initialized)
+        self.assertFalse(directml.inference_validated)
+        self.assertEqual(by_name["vulkan"].availability_status, "prerequisites_missing")
+
     def test_non_windows_returns_explicit_unavailable_fields(self):
         with patch.object(hardware.platform, "system", return_value="Linux"), \
              patch.object(hardware, "detect_backend_candidates", return_value=()):
