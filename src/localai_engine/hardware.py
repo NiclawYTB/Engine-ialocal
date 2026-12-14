@@ -195,7 +195,7 @@ def _query_dxgi_adapters() -> list[dict[str, Any]]:
         for index in range(32):
             adapter = ctypes.c_void_p()
             hr = enum_adapters(factory, index, ctypes.byref(adapter))
-            if hr == -2005270523:  # DXGI_ERROR_NOT_FOUND
+            if hr == -2005270526:  # DXGI_ERROR_NOT_FOUND (0x887A0002 as signed HRESULT)
                 break
             if hr < 0:
                 raise OSError(f"IDXGIFactory1.EnumAdapters1 failed with HRESULT 0x{hr & 0xFFFFFFFF:08X}")
