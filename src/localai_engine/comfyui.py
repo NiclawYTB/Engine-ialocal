@@ -74,6 +74,7 @@ class ComfyUIClient:
         self.max_image_response_bytes = max_image_response_bytes
         self._active_lock = threading.Lock()
         self._active_prompt_ids: set[str] = set()
+        self._pending_submissions = 0
 
     @staticmethod
     def _validate_positive_finite(value: float, name: str) -> None:
@@ -231,22 +232,27 @@ class ComfyUIClient:
 
     def interrupt_active(self) -> str:
         """Interrupt only when this client has exactly one tracked generation."""
+        # Keep the lock through the global request so another submission cannot
+        # enter the client between the safety check and ComfyUI's interrupt.
         with self._active_lock:
-            active = tuple(self._active_prompt_ids)
-        if not active:
-            raise ComfyUIError("No active generation is available to interrupt.")
-        if len(active) != 1:
-            raise ComfyUIError(
-                "Cannot safely interrupt: multiple generations are active on this client. "
-                "ComfyUI exposes only a global interrupt endpoint."
-            )
-        prompt_id = active[0]
-        try:
-            self.interrupt()
-        finally:
-            with self._active_lock:
+            if self._pending_submissions:
+                raise ComfyUIError(
+                    "Cannot safely interrupt while a generation is being submitted. "
+                    "ComfyUI exposes only a global interrupt endpoint."
+                )
+            if not self._active_prompt_ids:
+                raise ComfyUIError("No active generation is available to interrupt.")
+            if len(self._active_prompt_ids) != 1:
+                raise ComfyUIError(
+                    "Cannot safely interrupt: multiple generations are active on this client. "
+                    "ComfyUI exposes only a global interrupt endpoint."
+                )
+            prompt_id = next(iter(self._active_prompt_ids))
+            try:
+                self.interrupt()
+            finally:
                 self._active_prompt_ids.discard(prompt_id)
-        return prompt_id
+            return prompt_id
 
     def wait_for_completion(
         self,
@@ -377,8 +383,16 @@ class ComfyUIClient:
         timeout: float = 900.0,
         poll_interval: float = 1.0,
     ) -> tuple[str, list[Path]]:
-        prompt_id = self.submit_prompt(workflow)
         with self._active_lock:
+            self._pending_submissions += 1
+        try:
+            prompt_id = self.submit_prompt(workflow)
+        except BaseException:
+            with self._active_lock:
+                self._pending_submissions -= 1
+            raise
+        with self._active_lock:
+            self._pending_submissions -= 1
             self._active_prompt_ids.add(prompt_id)
         interrupted = False
         try:
