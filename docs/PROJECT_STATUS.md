@@ -30,7 +30,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Loopback-only URL policy to avoid sending local workflows to remote hosts.
 - [x] Unit tests covering URL restrictions, submission, workflow errors, completion polling, and image saving.
 - [x] Setup guide, architecture overview, runtime decision record, and GPU compatibility matrix.
-- [x] MIT license and Python artifact ignore rules.
+- [x] Windows GitHub Actions workflow for unit tests.
 
 These are implemented code paths and documentation, not proof of a successful generation on the target GPU.
 
@@ -45,6 +45,7 @@ These are implemented code paths and documentation, not proof of a successful ge
 - [ ] Persistent generation queue, history, and settings.
 - [ ] Benchmarking and performance monitoring.
 - [ ] Windows installer / packaged release.
+- [ ] Repository license selection.
 
 ## 5. Architecture decisions
 
@@ -66,7 +67,7 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 - Unit tests have been authored but were not executed in this remote editing session.
 - No live ComfyUI server was available for integration testing.
 - No RX 6650 XT generation or performance test has been performed.
-- GitHub Actions CI is being added to execute the unit test suite on Windows runners.
+- GitHub Actions CI is configured to execute the unit test suite on Windows runners.
 
 ## 8. Next recommended task
 
