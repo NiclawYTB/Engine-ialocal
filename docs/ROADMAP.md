@@ -15,8 +15,8 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Refuse HTTP redirects for runtime requests.
 - [x] Regression tests proving GET and POST redirect targets are not contacted (PR #6, merged in main).
 - [x] Windows Python 3.11/3.12 CI for the main runtime baseline.
-- [ ] Integrate PR #8 runtime reliability safeguards after synchronized Windows CI passes.
-- [ ] Integrate PR #13 concurrent-generation coverage after PR #8.
+- [ ] Integrate PR #8 runtime reliability safeguards after QA/maintainer approval (synchronized Windows CI run 49354130981 passed).
+- [ ] Integrate PR #13 concurrent-generation coverage after PR #8 (branch synchronized; post-sync Windows CI run 49355135368 passed).
 - [ ] Verify a live ComfyUI connection and one end-to-end image generation on a documented Windows 11 machine.
 
 **Exit criteria:** one end-to-end local image generation flow works on a documented machine.
@@ -35,8 +35,8 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] PR #10 proposes a Tauri 2 host and React/TypeScript/Vite/Tailwind dashboard.
 - [x] Add a loopback-only ComfyUI connection check through the installed Python CLI.
 - [x] Expose only a narrow native IPC command; no arbitrary shell bridge.
-- [ ] Pass the synchronized PR #10 Windows frontend, TypeScript, Rust, and executable-build workflow.
-- [ ] Integrate PR #11 workspace pages after its base is synchronized with PR #10.
+- [ ] Pass the expanded PR #10 Windows workflow including frontend tests, TypeScript/Vite, `cargo check`, `cargo test`, executable build, and artifact verification.
+- [ ] Keep PR #11 synchronized with the latest PR #10 head and pass its Desktop workflow.
 - [ ] Verify a development desktop launch and clean-machine runtime discovery on Windows 11.
 
 **Exit criteria:** the desktop can start, connect to the local runtime, and guide setup.
