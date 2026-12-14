@@ -73,7 +73,7 @@ class ComfyUIClient:
         except HTTPError as exc:
             if 300 <= exc.code < 400:
                 raise ComfyUIError(
-                    "ComfyUI attempted an HTTP redirect. Redirects are disabled to keep all data local."
+                    "ComfyUI attempted an HTTP redirect; redirects are disabled to keep all data local."
                 ) from exc
             detail = exc.read().decode("utf-8", errors="replace")[:1000]
             raise ComfyUIError(f"ComfyUI returned HTTP {exc.code}: {detail}") from exc
