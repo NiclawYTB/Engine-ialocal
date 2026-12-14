@@ -37,7 +37,7 @@ These code paths are not proof of successful generation on the target GPU.
 - ModelScanResult.to_dict() provides a JSON-serializable read-only snapshot for Desktop IPC.
 - Path checks report missing directories, empty/unreadable files, outside-root file symlinks, and traversal errors.
 - No downloads, imports, deserialization, execution, moves, renames, or deletion are implemented.
-- GitHub Actions run 49327345127 passed all 24 repository tests on Windows with Python 3.11 and 3.12 (branch synced with main at commit 518cee8cda3fda58debe9b8f158baa9d7e86e0b9).
+- GitHub Actions run 49327545329 passed all 24 repository tests on Windows with Python 3.11 and 3.12 on the current PR #12 head (branch synced with main at 78314e1).
 
 A basic read check does not validate file format, model integrity, architecture, or compatibility.
 
@@ -70,6 +70,6 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 ## 8. Validation and next task
 
-- Windows GitHub Actions run 49326752300 passed 22 tests on Python 3.11 and 3.12.
+- Windows GitHub Actions run 49327545329 passed all 24 repository tests on Python 3.11 and 3.12.
 - No live ComfyUI server or RX 6650 XT inference test was available.
 - Next: integrate the read-only model inventory with Agent 3, then validate live ComfyUI generation on a documented Windows 11 machine.
