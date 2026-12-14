@@ -37,7 +37,7 @@ These code paths are not proof of successful generation on the target GPU.
 - ModelScanResult.to_dict() provides a JSON-serializable read-only snapshot for Desktop IPC.
 - Path checks report missing directories, empty/unreadable files, outside-root file symlinks, and traversal errors.
 - No downloads, imports, deserialization, execution, moves, renames, or deletion are implemented.
-- GitHub Actions run 49326752300 passed all 22 repository tests on Windows with Python 3.11 and 3.12 (code/test commit 8c909260de74b5b816e511fd6276f0b52fad502f).
+- GitHub Actions run 49327345127 passed all 24 repository tests on Windows with Python 3.11 and 3.12 (branch synced with main at commit 518cee8cda3fda58debe9b8f158baa9d7e86e0b9).
 
 A basic read check does not validate file format, model integrity, architecture, or compatibility.
 
