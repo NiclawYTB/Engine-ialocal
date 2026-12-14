@@ -3,7 +3,9 @@ from __future__ import annotations
 import math
 import tempfile
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from typing import Any, Mapping
 from unittest.mock import patch
 
@@ -16,7 +18,16 @@ class FakeComfyUIClient(ComfyUIClient):
         self.responses = iter(responses)
         self.calls: list[tuple[str, str, Mapping[str, Any] | None, bool]] = []
 
-    def _request(self, method: str, path: str, *, payload=None, query=None, expect_json=True):
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        payload=None,
+        query=None,
+        expect_json=True,
+        expected_content_type=None,
+    ):
         self.calls.append((method, path, payload, expect_json))
         response = next(self.responses)
         if isinstance(response, Exception):
@@ -34,6 +45,63 @@ class ComfyUIClientTests(unittest.TestCase):
         for timeout in (0, -1, math.nan, math.inf, -math.inf):
             with self.subTest(timeout=timeout), self.assertRaises(ValueError):
                 ComfyUIClient(timeout=timeout)
+
+    def test_history_rejects_malformed_status_payloads(self):
+        for status in ("success", {"status_str": 7}, {"completed": "yes"}):
+            with self.subTest(status=status):
+                client = FakeComfyUIClient([{"job-123": {"status": status}}])
+                with self.assertRaises(ComfyUIError):
+                    client.wait_for_completion("job-123", timeout=0.01, poll_interval=0.001)
+
+    def test_image_metadata_rejects_malformed_output_shapes(self):
+        for entry in (
+            {"outputs": []},
+            {"outputs": {"9": {"images": "result.png"}}},
+            {"outputs": {"9": {"images": ["result.png"]}}},
+            {"outputs": {"9": {"images": [{"filename": ""}]}}},
+        ):
+            with self.subTest(entry=entry), self.assertRaises(ComfyUIError):
+                ComfyUIClient._image_records(entry)
+
+    def test_http_json_and_image_content_types_are_validated(self):
+        class ResponseHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/wrong-type":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/plain")
+                    body = b'{"ok": true}'
+                elif self.path == "/bad-json":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    body = b'{"broken":'
+                else:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/plain")
+                    body = b"not-an-image"
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), ResponseHandler)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            client = ComfyUIClient(f"http://127.0.0.1:{server.server_port}")
+            with self.assertRaisesRegex(ComfyUIError, "unexpected content type"):
+                client.system_stats()
+            with self.assertRaisesRegex(ComfyUIError, "invalid JSON"):
+                client._request("GET", "/bad-json")
+            entry = {"outputs": {"9": {"images": [{"filename": "result.png"}]}}}
+            with tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaisesRegex(ComfyUIError, "unexpected content type"):
+                    client.download_images(entry, "job-123", tmp)
+                self.assertEqual(list(Path(tmp).iterdir()), [])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
 
     def test_submit_prompt_sends_workflow_and_returns_id(self):
         client = FakeComfyUIClient([{"prompt_id": "job-123", "number": 1}])
@@ -94,7 +162,7 @@ class ComfyUIClientTests(unittest.TestCase):
         client = FakeComfyUIClient([b"fake-png-data"])
         entry = {"outputs": {"9": {"images": [{"filename": "result.png"}]}}}
         with tempfile.TemporaryDirectory() as tmp:
-            with patch("localai_engine.comfyui.os.replace", side_effect=OSError("disk error")):
+            with patch("localai_engine.comfyui.os.fsync", side_effect=OSError("disk error")):
                 with self.assertRaisesRegex(OSError, "disk error"):
                     client.download_images(entry, "job-123", tmp)
             self.assertEqual(list(Path(tmp).iterdir()), [])

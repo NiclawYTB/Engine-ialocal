@@ -38,8 +38,10 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Reject zero, negative, NaN, and infinite request/poll/wait timeouts.
 - [x] Save downloaded images through same-directory temporary files and atomic replacement.
 - [x] Add regression tests for cancellation requests, unsafe IDs, invalid timing values, Windows-style filenames, and failed atomic replacement cleanup.
+- [x] Validate JSON response content types and reject malformed history status/output metadata.
+- [x] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
 
-These changes are committed on the reliability branch; their CI result is pending. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt.
+These changes are committed on the reliability branch; CI validation is pending. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
 
 ## 5. Not implemented or not validated yet
 
@@ -72,7 +74,7 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 - Mandatory repository instructions, status, roadmap, README, source, tests, branches, commits, pull requests #2/#6/#7, and recent GitHub Actions runs were inspected before implementation.
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
-- The reliability branch adds tests for the new behaviors; its CI result is pending.
+- The reliability branch adds tests for cancellation, response schema/content types, identifier validation, atomic writes, and cleanup; updated CI is pending.
 - No live ComfyUI server was available for integration testing.
 - No RX 6650 XT generation or performance test has been performed.
 

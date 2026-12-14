@@ -20,8 +20,10 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Add explicit ComfyUI interruption on CLI Ctrl+C (ComfyUI's interrupt is global, not prompt-specific).
 - [x] Validate prompt IDs before building history routes.
 - [x] Reject non-finite and non-positive timeout/poll values.
-- [x] Write downloaded image files atomically and clean up failed temporary writes.
-- [ ] Pass the reliability follow-up tests on Windows CI.
+- [x] Validate JSON content types and history/output response structures.
+- [x] Validate image response content types before saving.
+- [x] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
+- [ ] Pass the expanded reliability follow-up tests on Windows CI.
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 

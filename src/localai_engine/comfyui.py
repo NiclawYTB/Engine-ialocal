@@ -65,6 +65,7 @@ class ComfyUIClient:
         payload: Mapping[str, Any] | None = None,
         query: Mapping[str, str] | None = None,
         expect_json: bool = True,
+        expected_content_type: str | None = None,
     ) -> Any:
         url = f"{self.base_url}{path}"
         if query:
@@ -77,6 +78,7 @@ class ComfyUIClient:
         try:
             with urlopen(request, timeout=self.timeout) as response:
                 content = response.read()
+                content_type = response.headers.get_content_type() if response.headers else ""
         except HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")[:1000]
             raise ComfyUIError(f"ComfyUI returned HTTP {exc.code}: {detail}") from exc
@@ -84,6 +86,18 @@ class ComfyUIClient:
             raise ComfyUIError(
                 f"Cannot reach ComfyUI at {self.base_url}. Start the local server and check its address. ({exc})"
             ) from exc
+        if expect_json and not (
+            content_type == "application/json" or content_type.endswith("+json")
+        ):
+            raise ComfyUIError(
+                f"ComfyUI returned an unexpected content type for {path}: "
+                f"{content_type or 'missing Content-Type'}."
+            )
+        if expected_content_type and not content_type.startswith(expected_content_type):
+            raise ComfyUIError(
+                f"ComfyUI returned an unexpected content type for {path}: "
+                f"{content_type or 'missing Content-Type'}."
+            )
         if not expect_json:
             return content
         try:
@@ -149,11 +163,21 @@ class ComfyUIClient:
             history = self.get_history(prompt_id)
             entry = history.get(prompt_id)
             if isinstance(entry, dict):
-                status = entry.get("status") or {}
-                status_name = str(status.get("status_str", "")).lower()
+                status = entry.get("status", {})
+                if status is None:
+                    status = {}
+                if not isinstance(status, Mapping):
+                    raise ComfyUIError(f"ComfyUI returned an invalid status payload for workflow {prompt_id}.")
+                status_name = status.get("status_str", "")
+                if not isinstance(status_name, str):
+                    raise ComfyUIError(f"ComfyUI returned an invalid status string for workflow {prompt_id}.")
+                completed = status.get("completed")
+                if completed is not None and not isinstance(completed, bool):
+                    raise ComfyUIError(f"ComfyUI returned an invalid completion flag for workflow {prompt_id}.")
+                status_name = status_name.lower()
                 if status_name in {"error", "failed"}:
                     raise ComfyUIError(f"ComfyUI workflow {prompt_id} failed: {status.get('messages', status)}")
-                if status.get("completed") is True or status_name in {"success", "completed"}:
+                if completed is True or status_name in {"success", "completed"}:
                     return entry
             time.sleep(min(poll_interval, max(0.0, deadline - time.monotonic())))
         raise ComfyUIError(f"Timed out waiting for ComfyUI workflow {prompt_id} after {timeout:g}s.")
@@ -161,18 +185,26 @@ class ComfyUIClient:
     @staticmethod
     def _image_records(history_entry: Mapping[str, Any]) -> list[tuple[str, dict[str, Any]]]:
         records: list[tuple[str, dict[str, Any]]] = []
-        outputs = history_entry.get("outputs") or {}
+        outputs = history_entry.get("outputs", {})
+        if outputs is None:
+            outputs = {}
         if not isinstance(outputs, Mapping):
-            return records
+            raise ComfyUIError("ComfyUI returned invalid workflow outputs.")
         for node_id, output in outputs.items():
             if not isinstance(output, Mapping):
-                continue
-            images = output.get("images") or []
+                raise ComfyUIError(f"ComfyUI returned invalid output metadata for node {node_id}.")
+            images = output.get("images", [])
+            if images is None:
+                images = []
             if not isinstance(images, list):
-                continue
+                raise ComfyUIError(f"ComfyUI returned an invalid image list for node {node_id}.")
             for image in images:
-                if isinstance(image, dict) and isinstance(image.get("filename"), str):
-                    records.append((str(node_id), image))
+                if not isinstance(image, Mapping):
+                    raise ComfyUIError(f"ComfyUI returned invalid image metadata for node {node_id}.")
+                filename = image.get("filename")
+                if not isinstance(filename, str) or not filename.strip():
+                    raise ComfyUIError(f"ComfyUI returned an invalid image filename for node {node_id}.")
+                records.append((str(node_id), dict(image)))
         return records
 
     def download_images(
@@ -199,7 +231,13 @@ class ComfyUIClient:
                 "subfolder": str(metadata.get("subfolder") or ""),
                 "type": str(metadata.get("type") or "output"),
             }
-            content = self._request("GET", "/view", query=query, expect_json=False)
+            content = self._request(
+                "GET",
+                "/view",
+                query=query,
+                expect_json=False,
+                expected_content_type="image/",
+            )
             suffix = Path(filename).suffix or ".png"
             safe_node_id = re.sub(r"[^a-zA-Z0-9_-]", "_", node_id)
             target = destination / f"{safe_prompt_id}_{safe_node_id}_{index}{suffix}"
@@ -215,8 +253,9 @@ class ComfyUIClient:
                     temporary_path = Path(temporary_file.name)
                     temporary_file.write(content)
                     temporary_file.flush()
+                    os.fsync(temporary_file.fileno())
                 os.replace(temporary_path, target)
-            except OSError:
+            except BaseException:
                 if temporary_path is not None:
                     temporary_path.unlink(missing_ok=True)
                 raise
