@@ -35,9 +35,12 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Implement best-effort Windows GPU identity/vendor/driver, CPU, OS, and system RAM inventory.
 - [x] Add standalone JSON hardware report and graceful unavailable-field handling.
 - [x] Query dedicated VRAM capacity through DXGI when exact PCI vendor/device matching succeeds (PR #9; automated simulation only).
+- [x] Reject conflicting DXGI capacities for duplicate PCI IDs instead of choosing an arbitrary adapter.
+- [x] Expose separate prerequisite, experimental, runtime-initialization, and inference-validation fields for backend diagnostics.
 - [x] Detect candidate DirectML/Vulkan/ROCm-HIP/CPU prerequisites without claiming inference support (PR #9).
 - [x] Document backend constraints and the distinction between package detection and validated inference.
 - [ ] Validate DXGI VRAM capacity and AMD driver detection on a real Windows 11 RX 6650 XT.
+- [ ] Verify multi-adapter enumeration and PCI matching on physical hardware.
 - [ ] Add current dedicated/shared GPU memory usage monitoring.
 - [ ] Validate backend initialization, model loading, and image generation for the reference RX 6650 XT.
 - [ ] Add safe, explicit out-of-memory handling and recovery guidance.
