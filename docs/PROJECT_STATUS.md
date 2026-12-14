@@ -8,7 +8,7 @@
 - Repository: NiclawYTB/Engine-ialocal
 - Default branch: main
 - Main HEAD: 78314e12876910e1f7f2a8e37731d409a476d496
-- Desktop foundation base: PR #10, latest head 40dbbdc83eb3ab53c7775d9fad083a417f32cda7
+- Desktop foundation base: PR #10, latest head 1b332b0b04a5f42dfc0286ebe2a640e0c37c167c
 - Desktop workspace branch: feat/desktop-workspace-pages
 - Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
 
@@ -30,7 +30,7 @@
 
 ## PR #11 — desktop workspace pages (this branch)
 
-- Synchronized with latest PR #10 head 40dbbdc; Git comparison reports zero commits behind the base.
+- Synchronized with latest PR #10 head 1b332b0; Git comparison reports zero commits behind the base.
 - The Desktop workflow file matches PR #10 exactly, including the native Rust cargo test step; the stacked PR does not remove that gate.
 - Adds overview, generation, models, gallery, history, and settings navigation.
 - Generation form validates positive prompt, dimensions, steps, CFG scale, and optional seed.
