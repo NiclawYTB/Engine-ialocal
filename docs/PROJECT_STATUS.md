@@ -19,7 +19,7 @@ Build an open-source, local-first Windows 11 desktop application for AI image ge
 
 The first user journey is intentionally narrow: start a local ComfyUI server, export a workflow in API format, submit it from LocalAI Engine, wait for completion, and save the generated image locally.
 
-## 3. Implemented in the current feature branch
+## 3. Implemented on main
 
 - [x] Python package metadata and CLI entry point.
 - [x] Dependency-free ComfyUI HTTP client using Python standard library.
@@ -54,7 +54,8 @@ These are implemented code paths and documentation, not proof of a successful ge
 - Uses ComfyUI's conventional model directories and legacy aliases (`clip`, `unet`, `t2i_adapter`).
 - Indexes filename, category, extension, size, UTC modification time, resolved path, and a basic read check; it does not deserialize or load weights.
 - Reports missing/unreadable directories and empty/unreadable files; does not create directories, download, or execute models.
-- Expanded scanner tests cover 250-file folders, outside-root file symlinks, Diffusers bundles, JSON serialization, bounded ComfyUI discovery, and Windows drive paths. CI results are pending.
+- Expanded scanner tests cover 250-file folders, malformed-but-readable weights, unreadable files, outside-root file symlinks, Diffusers bundles, JSON serialization, bounded ComfyUI discovery, and Windows drive paths.
+- GitHub Actions run 49326752300 passed all 22 repository tests on Windows with Python 3.11 and 3.12 (code/test commit 8c909260de74b5b816e511fd6276f0b52fad502f).
 - This is a core discovery library, not yet a desktop model manager; no model download feature is implemented.
 
 - ComfyUI installation discovery uses source/layout markers and bounded search roots; it does not execute ComfyUI or scan entire drives.
