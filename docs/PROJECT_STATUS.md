@@ -31,16 +31,17 @@
 - Native CLI prerequisite is documented: the installed `localai-engine` executable must be visible on the desktop process PATH.
 - GPU telemetry, generation, queue, models, gallery, and history remain unavailable rather than simulated.
 - Branch history is synchronized with main commit `54e6176`; current head is `e63c5e4`.
-- Pre-sync Windows desktop workflow run 49357832587 passed. A fresh workflow on the synchronized head is required.
+- Synchronized-head Windows desktop workflow run 49378079902 passed all frontend, TypeScript/Vite, Rust, EXE build, EXE verification, and artifact upload steps. Artifact: `localai-engine-desktop-windows-x64` (2,714,667 bytes; SHA-256 `a324fffe890f95d917f8d8fa2bda9bdc9b522329852cfd7193b378e7db0b84da`).
 
 ## PR #11 — desktop workspace pages (open, stacked on PR #10)
 
 - Adds overview, generation settings, models, gallery, history, and settings pages.
+- Appearance preferences now support dark, light, and live system-following modes; the resolved theme is applied to the document and the light palette is implemented in CSS.
 - Generation settings are validated and saved locally. Persisted values are restored defensively; malformed or stale values fall back to safe defaults.
 - Models, gallery, and history remain explicit empty states.
 - Generation execution remains disabled until a reviewed mapping to a ComfyUI API workflow exists.
 - Branch now includes the synchronized PR #10 head `e63c5e4` as a merge parent; PR #11 remains based on `feat/desktop-foundation`.
-- Pre-correction Windows desktop workflow run 49357917244 passed. A fresh workflow is required after these corrections.
+- Corrected synchronized-head Windows desktop workflow run 49378226208 passed all frontend, TypeScript/Vite, Rust, EXE build, EXE verification, and artifact upload steps. Artifact: `localai-engine-desktop-windows-x64` (2,717,244 bytes; SHA-256 `51bc32a9085c63c5b20f0d72f81df0ea83ba9b505708f277936f69965587be15`). The theme behavior update in this session requires one additional CI run.
 
 ## Other open pull requests
 
@@ -60,15 +61,14 @@
 
 ## Validation facts
 
-- PR #10 pre-sync Windows desktop workflow run 49357832587 completed successfully.
-- PR #11 pre-correction Windows desktop workflow run 49357917244 completed successfully.
+- PR #10 synchronized-head Windows desktop workflow run 49378079902 completed successfully, including executable verification and artifact upload.
+- PR #11 corrected-head Windows desktop workflow run 49378226208 completed successfully, including executable verification and artifact upload. The later light/system theme commits are awaiting a fresh run.
 - These CI runs validate compilation and automated tests only. They do not prove interactive Windows launch, clean-machine operation, live ComfyUI inference, or GPU compatibility.
 - No physical RX 6650 XT inference or benchmark is claimed.
 
 ## Next integration sequence
 
-1. Run the complete Windows desktop workflow on the synchronized PR #10 head.
-2. Run the complete Windows desktop workflow on the corrected PR #11 head.
-3. Validate native launch and local CLI discovery on a clean Windows 11 machine.
-4. Keep generation execution disabled until UI settings map to a reviewed ComfyUI API workflow.
-5. Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
+1. Re-run the Windows desktop workflow after the light/system theme changes in PR #11.
+2. Validate native launch and local CLI discovery on a clean Windows 11 machine.
+3. Keep generation execution disabled until UI settings map to a reviewed ComfyUI API workflow.
+4. Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
