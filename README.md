@@ -21,7 +21,7 @@ Requirements: Windows 11, Python 3.11+, and a separately installed local ComfyUI
     py -3.11 -m venv .venv
     .\.venv\Scripts\Activate.ps1
     python -m pip install -e .
-    localai-engine hardware
+    localai-engine-hardware
     localai-engine --server http://127.0.0.1:8188 status
 
 Export a workflow from ComfyUI using Save (API Format), then run:
