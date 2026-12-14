@@ -31,9 +31,10 @@ A milestone is complete only when its acceptance criteria are met and the behavi
 - [x] Separate Vite and Vitest configuration.
 - [x] Remove unused frontend icon imports that blocked TypeScript checking in PR #11.
 - [x] Pass PR #11 frontend unit tests and TypeScript/Vite production build in Windows CI (run 49326575634, attempt 2).
-- [ ] Pass the inherited Tauri compile check on the updated PR #10 base branch (rerun in progress).
-- [ ] Fix Windows Tauri resource compilation (missing icon.ico at last CI run).
-- [ ] Pass complete Windows CI including Rust/Tauri compilation.
+- [x] Synchronize PR #11 with the latest PR #10 foundation branch without changing Tauri-owned source files.
+- [x] Add a real Windows ICO resource and declare it in Tauri configuration on PR #10.
+- [ ] Pass Tauri compilation and the expanded Windows executable build/artifact workflow on the synchronized PR #11 head.
+- [ ] Verify native launch and clean-machine runtime discovery.
 - [ ] Verify native launch and clean-machine runtime discovery.
 
 **Exit criteria:** Windows desktop app starts reliably, connects to local ComfyUI, and guides the user through the actual supported workflow.
