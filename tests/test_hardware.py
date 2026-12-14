@@ -17,8 +17,23 @@ class HardwareDetectionTests(unittest.TestCase):
         self.assertEqual(hardware._vendor_from_pnp_id("PCI\\VEN_8086&DEV_1234", None), "Intel")
         self.assertIsNone(hardware._vendor_from_pnp_id(None, None))
 
+    def test_dxgi_memory_requires_exact_pci_vendor_and_device_match(self):
+        adapters = [{
+            "name": "AMD Radeon RX 6650 XT",
+            "vendor_id": "1002",
+            "device_id": "73FF",
+            "dedicated_memory_bytes": 8589934592,
+        }]
+        self.assertEqual(
+            hardware._match_dxgi_memory("PCI\\VEN_1002&DEV_73FF", adapters),
+            (8589934592, "DXGI_IDXGIAdapter1.GetDesc1", "AMD Radeon RX 6650 XT"),
+        )
+        self.assertEqual(hardware._match_dxgi_memory("PCI\\VEN_1002&DEV_73FE", adapters), (None, None, None))
+        self.assertEqual(hardware._match_dxgi_memory(None, adapters), (None, None, None))
+
     def test_non_windows_returns_explicit_unavailable_fields(self):
-        with patch.object(hardware.platform, "system", return_value="Linux"):
+        with patch.object(hardware.platform, "system", return_value="Linux"), \
+             patch.object(hardware, "detect_backend_candidates", return_value=()):
             result = hardware.detect_hardware()
         self.assertEqual(result.operating_system, "Linux")
         self.assertIsNone(result.ram_available_bytes)
@@ -27,7 +42,9 @@ class HardwareDetectionTests(unittest.TestCase):
 
     @patch.object(hardware.platform, "system", return_value="Windows")
     @patch.object(hardware.subprocess, "run")
-    def test_windows_inventory_parses_gpu_cpu_os_and_ram(self, run, _system):
+    @patch.object(hardware, "_query_dxgi_adapters")
+    @patch.object(hardware, "detect_backend_candidates", return_value=())
+    def test_windows_inventory_parses_gpu_cpu_os_ram_and_dxgi_vram(self, _backends, dxgi, run, _system):
         payload = {
             "gpus": [{
                 "name": "AMD Radeon RX 6650 XT",
@@ -46,28 +63,67 @@ class HardwareDetectionTests(unittest.TestCase):
             "ram_available_bytes": 17179869184,
         }
         run.return_value = subprocess.CompletedProcess([], 0, json.dumps(payload), "")
+        dxgi.return_value = [{
+            "name": "AMD Radeon RX 6650 XT",
+            "vendor_id": "1002",
+            "device_id": "73FF",
+            "dedicated_memory_bytes": 8589934592,
+        }]
         result = hardware.detect_hardware()
         self.assertEqual(result.gpus[0].vendor, "AMD")
         self.assertEqual(result.gpus[0].vendor_id, "1002")
-        self.assertEqual(result.gpus[0].name, "AMD Radeon RX 6650 XT")
-        self.assertIsNone(result.gpus[0].dedicated_memory_bytes)
+        self.assertEqual(result.gpus[0].device_id, "73FF")
+        self.assertEqual(result.gpus[0].dedicated_memory_bytes, 8589934592)
+        self.assertEqual(result.gpus[0].memory_source, "DXGI_IDXGIAdapter1.GetDesc1")
+        self.assertEqual(result.gpus[0].driver_version, "32.0.12033.1030")
         self.assertEqual(result.cpu_cores, 6)
         self.assertEqual(result.cpu_logical_processors, 12)
         self.assertEqual(result.ram_available_bytes, 17179869184)
-        self.assertTrue(any("not reliable" in item for item in result.diagnostics))
+        self.assertTrue(any("Legacy AdapterRAM" in item for item in result.diagnostics))
+
+    @patch.object(hardware.platform, "system", return_value="Windows")
+    @patch.object(hardware.subprocess, "run")
+    @patch.object(hardware, "_query_dxgi_adapters", return_value=[])
+    @patch.object(hardware, "detect_backend_candidates", return_value=())
+    def test_missing_dxgi_memory_is_null_and_diagnostic(self, _backends, _dxgi, run, _system):
+        payload = {"gpus": [{"name": "Unknown GPU", "pnp_id": None}], "ram_total_bytes": 0}
+        run.return_value = subprocess.CompletedProcess([], 0, json.dumps(payload), "")
+        result = hardware.detect_hardware()
+        self.assertIsNone(result.gpus[0].dedicated_memory_bytes)
+        self.assertIsNone(result.ram_total_bytes)
+        self.assertTrue(any("unavailable from DXGI" in item for item in result.diagnostics))
 
     @patch.object(hardware.platform, "system", return_value="Windows")
     @patch.object(hardware.subprocess, "run", side_effect=FileNotFoundError("powershell.exe missing"))
-    def test_missing_powershell_returns_partial_result(self, _run, _system):
+    @patch.object(hardware, "detect_backend_candidates", return_value=())
+    def test_missing_powershell_returns_partial_result(self, _backends, _run, _system):
         result = hardware.detect_hardware()
         self.assertEqual(result.operating_system, "Windows")
         self.assertIsNone(result.cpu_name)
         self.assertTrue(result.diagnostics)
 
-    def test_to_dict_is_json_serializable(self):
+    def test_backend_detection_never_claims_inference_validation(self):
+        with patch.object(hardware, "_find_spec", side_effect=lambda name: name in {"torch", "torch_directml", "vulkan"}), \
+             patch.object(hardware, "_find_library", side_effect=lambda name: name == "vulkan-1"):
+            backends = hardware.detect_backend_candidates()
+        by_name = {item.name: item for item in backends}
+        self.assertEqual(by_name["directml"].detection_status, "detected_unvalidated")
+        self.assertEqual(by_name["vulkan"].detection_status, "detected_unvalidated")
+        self.assertTrue(by_name["rocm_hip"].python_package_detected)
+        self.assertTrue(all(not item.inference_validated for item in backends))
+
+    def test_backend_detection_reports_missing_dependencies(self):
+        with patch.object(hardware, "_find_spec", return_value=False), \
+             patch.object(hardware, "_find_library", return_value=False):
+            backends = hardware.detect_backend_candidates()
+        self.assertEqual({item.detection_status for item in backends}, {"package_missing", "not_detected", "framework_missing"})
+
+    def test_to_dict_is_json_serializable_and_keeps_unavailable_values_null(self):
         result = hardware.HardwareInfo("Windows", None, None, None, None, None, None, None, ())
-        self.assertIsNone(result.to_dict()["ram_total_bytes"])
-        json.dumps(result.to_dict())
+        payload = result.to_dict()
+        self.assertIsNone(payload["ram_total_bytes"])
+        self.assertEqual(payload["backends"], [])
+        json.dumps(payload)
 
     def test_hardware_cli_emits_json_without_comfyui_connection(self):
         from localai_engine import hardware_cli
