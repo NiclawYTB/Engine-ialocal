@@ -15,7 +15,7 @@ LocalAI Engine does not download model weights or install GPU drivers in this pr
 
 Start ComfyUI using the launch method appropriate for your installation. Its default local address is usually http://127.0.0.1:8188.
 
-Do not expose the ComfyUI server to your LAN or the public internet for this prototype. LocalAI Engine deliberately accepts loopback addresses only.
+Do not expose the ComfyUI server to your LAN or the public internet for this prototype. LocalAI Engine deliberately accepts loopback addresses only and refuses HTTP redirects, including redirects back to another local service. This prevents a local server response from forwarding prompts or workflow data to a different host.
 
 ## Export an API workflow
 
@@ -44,13 +44,14 @@ The command prints the system information returned by ComfyUI. It does not certi
 
     localai-engine --server http://127.0.0.1:8188 generate --workflow .\workflows\first-image-api.json --output .\output
 
-The command submits the workflow, waits for its history entry to report completion, and downloads image outputs into output.
+The command submits the workflow, waits for completion, and downloads image outputs into output. Requests that receive an HTTP redirect fail with a clear error; configure ComfyUI at its direct loopback address instead.
 
 You can increase the wait limit with --timeout 1800. Use a valid API-format workflow that references a model installed in ComfyUI.
 
 ## Troubleshooting
 
 - Connection refused: start ComfyUI and confirm the local address and port.
+- HTTP redirect refused: use the direct ComfyUI loopback URL and remove any redirecting proxy in front of it.
 - Workflow rejected: re-export using API format and check that custom nodes and model names exist.
 - No image outputs: ensure the workflow includes an output node such as SaveImage.
 - Out of memory or backend errors: these originate in the selected ComfyUI backend/model configuration. This prototype does not silently claim a CPU fallback.

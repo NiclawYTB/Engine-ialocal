@@ -15,8 +15,12 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Implement a dependency-free local ComfyUI HTTP client.
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
+- [x] Restrict runtime URLs to loopback addresses.
+- [ ] Refuse HTTP redirects for all runtime requests (PR #6; awaiting Windows CI).
+- [ ] Add and pass a regression test proving redirect targets are not contacted (PR #6; CI pending).
 - [x] Document Windows setup and API workflow export.
-- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12.
+- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 for the main runtime baseline.
+- [ ] Bring history status payload validation from PR #7 onto main.
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
@@ -42,14 +46,14 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 ## M3.5 — Model discovery foundation <in progress>
 
-- [x] Read-only scan of ComfyUI weight files and recognized model categories.
-- [x] Support ComfyUI weight extensions and legacy folder aliases.
-- [x] Detect Diffusers directory bundles using `model_index.json`.
-- [x] Bounded discovery of existing ComfyUI installations.
-- [x] Expose a JSON-serializable read-only inventory for desktop IPC.
-- [x] Add large-directory, symlink, Diffusers, discovery, and Windows path regression tests.
-- [ ] Integrate discovery with persisted settings and the desktop UI (Agent 3).
-- [ ] Add deep metadata/integrity validation without loading untrusted weights.
+- [x] Add a read-only scanner for ComfyUI weight files and recognized model categories.
+- [x] Match ComfyUI's supported weight extensions and legacy folder aliases.
+- [x] Recognize Diffusers folder bundles using `model_index.json`.
+- [x] Discover existing ComfyUI installations using bounded, non-executing local search.
+- [x] Expose a JSON-serializable inventory for Desktop IPC.
+- [x] Pass Windows tests for large directories, malformed/unreadable files, symlinks, Diffusers, discovery, and Windows paths.
+- [ ] Integrate discovery with persisted settings and Desktop UI (Agent 3).
+- [ ] Add deeper metadata/integrity inspection without loading untrusted weights.
 
 **Exit criteria:** users can locate ComfyUI installations and inspect a truthful local model inventory without modifying model files.
 
@@ -66,7 +70,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 - [ ] Automated tests and CI.
 - [ ] Diagnostics and repeatable benchmarks.
-- [ ] Windows packaging and clean-machine validation.
+- [ ] Windows installer / packaged release and clean-machine validation.
 - [ ] User and contributor documentation.
 
 **Exit criteria:** reproducible build and documented installation on Windows 11.
