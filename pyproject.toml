@@ -12,6 +12,7 @@ dependencies = []
 
 [project.scripts]
 localai-engine = "localai_engine.cli:main"
+localai-engine-hardware = "localai_engine.hardware_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
