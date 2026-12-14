@@ -24,12 +24,12 @@ A milestone is complete only when its acceptance criteria are met and the status
 ## M3 — Windows desktop foundation <in progress>
 
 - [x] PR #10 Tauri/React foundation and local runtime status IPC.
-- [x] PR #10 Windows CI produced and uploaded the no-bundle executable (run 49354186043).
-- [ ] Pass the updated PR #10 workflow's native Rust unit tests (`cargo test`; run 49355909738 in progress).
+- [x] PR #10 initial Windows workflow produced and uploaded the no-bundle executable (run 49354186043).
+- [ ] Pass the expanded PR #10 workflow including cargo test (run 49355909738 in progress).
 - [x] PR #11 workspace navigation and generation settings form.
-- [x] PR #11 frontend tests, TypeScript/Vite build, and cargo check passed (run 49354579552).
-- [ ] Complete PR #11 Tauri executable build and artifact verification.
-- [ ] Preserve the `cargo test` gate from PR #10 in PR #11's inherited Desktop workflow; current PR #11 diff removes it.
+- [x] PR #11 initial frontend tests, TypeScript/Vite build, cargo check, and executable artifact passed (run 49354579552; before cargo test was added).
+- [ ] Pass the expanded PR #11 workflow including cargo test and executable verification (run 49356194430 in progress).
+- [x] Preserve the native cargo test gate from the PR #10 workflow in PR #11; both branches now have the same desktop workflow file.
 - [ ] Verify native launch and clean-machine runtime discovery on Windows 11.
 
 ## M4 — Image-generation workflow
