@@ -1,6 +1,6 @@
 # Roadmap
 
-A milestone is complete only when its acceptance criteria are met and the status document is updated. Planned work is not counted as shipped behavior.
+A milestone is complete only when its acceptance criteria are met. Planned work is not counted as shipped behavior, and automated tests do not substitute for physical hardware validation.
 
 ## M0 — MVP definition <done>
 
@@ -9,45 +9,65 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 ## M1 — ComfyUI runtime proof of concept <in progress>
 
-- [x] Local ComfyUI HTTP client and CLI.
-- [x] API workflow submission, history polling, and image retrieval.
-- [x] Loopback-only URLs and HTTP redirect refusal.
-- [ ] Integrate PR #8 reliability and PR #13 concurrency after QA/maintainer approval.
-- [ ] Validate live ComfyUI generation on Windows 11.
+- [x] Dependency-free local ComfyUI HTTP client and CLI.
+- [x] API-format workflow submission, history polling, and image retrieval.
+- [x] Loopback-only runtime URL policy and HTTP redirect refusal.
+- [x] Prompt-ID, timeout, response metadata, and output validation.
+- [x] Atomic output writes and explicit CLI interruption semantics.
+- [x] Concurrent request isolation and bounded history-wait coverage.
+- [x] Windows Python 3.11/3.12 unit-test workflow.
+- [ ] Verify a live ComfyUI connection and one end-to-end image generation on a documented Windows 11 machine.
+
+**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
 
 ## M2 — Hardware and backend capability layer
 
-- [ ] Integrate PR #9 after QA review.
-- [ ] Validate DXGI/PCI mapping on physical Windows hardware.
-- [ ] Validate RX 6650 XT inference with a repeatable workflow.
+- [ ] Review and integrate PR #9 after its branch is reconciled with current main.
+- [ ] Verify CIM inventory and DXGI/PCI adapter mapping on physical Windows hardware.
+- [ ] Validate the reference RX 6650 XT with a repeatable inference workflow.
+- [ ] Keep detected hardware, backend prerequisites, runtime initialization, and validated inference distinct.
+- [ ] Measure VRAM use during model load and image generation.
+
+**Exit criteria:** users can see what is supported and why, without misleading compatibility claims.
 
 ## M3 — Windows desktop foundation <in progress>
 
-- [x] PR #10 Tauri/React foundation and local runtime status IPC.
-- [x] PR #10 initial Windows workflow produced and uploaded the no-bundle executable (run 49354186043).
-- [ ] Pass the expanded PR #10 workflow including cargo test (run 49356298928 in progress).
-- [x] PR #11 workspace navigation and generation settings form.
-- [x] PR #11 initial frontend tests, TypeScript/Vite build, cargo check, and executable artifact passed (run 49354579552; before cargo test was added).
-- [ ] Pass the expanded PR #11 workflow including cargo test and executable verification (run 49356448242 in progress).
-- [x] [x] Preserve the native cargo test gate from PR #10; both branches have identical desktop workflow files.
-- [ ] Verify native launch and clean-machine runtime discovery on Windows 11.
+- [x] Implement the Tauri 2 + React desktop foundation in PR #10.
+- [x] Keep native IPC narrowly scoped and restrict runtime URLs to loopback.
+- [x] Synchronize PR #10 with main while preserving both histories.
+- [ ] Pass the complete Windows desktop workflow on the synchronized PR #10 head.
+- [x] Add workspace navigation and locally persisted generation settings in PR #11.
+- [x] Restore saved generation settings defensively and cover malformed persisted values with tests.
+- [x] Reconcile stacked PR #11 with the synchronized PR #10 base.
+- [ ] Pass the complete Windows desktop workflow on the corrected PR #11 head.
+- [ ] Verify interactive native launch and local CLI discovery on a clean Windows 11 machine.
+- [x] Keep generation execution unavailable until UI settings map to a reviewed ComfyUI API workflow.
+- [ ] Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
+
+**Exit criteria:** the desktop starts and connects to local ComfyUI without claiming unimplemented generation features.
 
 ## M4 — Image-generation workflow
 
 - [ ] Define and review a supported ComfyUI API workflow contract.
-- [ ] Connect validated generation settings to workflow input nodes.
+- [ ] Connect validated UI settings to workflow input nodes.
 - [ ] Submit workflows through a narrowly scoped local native operation.
-- [ ] Add progress, queue, cancellation, and persistent output metadata.
+- [ ] Add progress, bounded queue, cancellation, and persistent output metadata.
 - [ ] Browse and reproduce previous generations.
 
-## M5 — Models, history, and release
+**Exit criteria:** reliable desktop image generation.
 
-- [ ] Integrate read-only local model discovery and later safe import controls.
-- [ ] Persist model metadata, settings, generation history, and output references.
+## M5 — Models, history, diagnostics, and release
+
+- [ ] Integrate read-only local model discovery after independent QA.
+- [ ] Add safe model import controls and persistent metadata.
+- [ ] Persist generation history and output references.
 - [ ] Add monitoring only when real telemetry sources are available.
 - [ ] Add repeatable diagnostics and benchmarks.
 - [ ] Package and validate a Windows installer on a clean machine.
+- [ ] Select and add a repository license.
+
+**Exit criteria:** reproducible Windows 11 installation with documented runtime requirements.
 
 ## Later
 
-Optional upscaling and LLM/token features after the image-generation MVP is reliable.
+Optional upscaling and Engine Battery System research remain deferred until the image-generation MVP is reliable. The Engine Battery System is research only; it is not implemented and must not be presented as a source of free compute or real API tokens.
