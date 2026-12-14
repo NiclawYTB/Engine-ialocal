@@ -29,6 +29,9 @@ A milestone is complete only when its acceptance criteria are met and the behavi
 - [x] Generation parameter form with validation and local persistence.
 - [x] Honest empty states for features not connected to a data source.
 - [x] Separate Vite and Vitest configuration.
+- [x] Remove unused frontend icon imports that blocked TypeScript checking in PR #11.
+- [ ] Pass the corrected PR #11 frontend tests and TypeScript/Vite production build in Windows CI.
+- [ ] Pass the inherited Tauri compile check after the separate native resource fix is present in PR #10's base branch.
 - [ ] Fix Windows Tauri resource compilation (missing icon.ico at last CI run).
 - [ ] Pass complete Windows CI including Rust/Tauri compilation.
 - [ ] Verify native launch and clean-machine runtime discovery.
