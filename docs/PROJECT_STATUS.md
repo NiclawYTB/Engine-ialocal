@@ -11,7 +11,7 @@
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
-The initial runtime implementation was merged through PR #2. Redirect hardening from PR #6 is now merged into main at 78314e1. PR #8 now contains the redirect-blocking implementation and GET/POST regression tests alongside its timeout, prompt-ID, MIME, HTTP-error, cancellation, and atomic-save safeguards. Its Git ancestry still reports one commit behind main, and GitHub currently marks the PR as not mergeable; a true branch update/rebase and fresh CI run remain outstanding. PR #13 is stacked on PR #8 for concurrent-generation isolation and bounded history waits.
+The initial runtime implementation was merged through PR #2. Redirect hardening from PR #6 is now merged into main at 78314e1. PR #8 contains the redirect-blocking implementation and GET/POST regression tests alongside its timeout, prompt-ID, MIME, HTTP-error, cancellation, and atomic-save safeguards. The branch now includes current main (78314e1) through merge commit b34df81; the PR remains open and unmerged. A Windows CI rerun after the synchronization is pending. PR #13 is stacked on PR #8 for concurrent-generation isolation and bounded history waits.
 
 ## 2. Product target
 
@@ -41,7 +41,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Validate JSON response content types and reject malformed history status/output metadata.
 - [x] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
 
-Redirect blocking is inherited from PR #6 and regression-tested for GET plus POST 307/308. Windows GitHub Actions run 49300174483 passed the reliability suite on Python 3.11 and 3.12 before synchronization. PR #13 adds concurrent-generation and bounded-wait coverage on top of PR #8. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. Live-version compatibility remains unverified.
+Redirect blocking is inherited from PR #6 and regression-tested for GET plus POST 307/308. Windows GitHub Actions run 49300174483 passed the pre-synchronization reliability suite on Python 3.11 and 3.12. The two redirect regression tests failed in run 49326453001 on both versions because their Thread constructors passed the target callable positionally; this was corrected in commit cd498e6. CI after the branch synchronization is pending. PR #13 adds concurrent-generation and bounded-wait coverage on top of PR #8. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. Live-version compatibility remains unverified.
 
 ## 5. Not implemented or not validated yet
 
@@ -81,4 +81,4 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 ## 9. Next recommended task
 
-First complete the PR #8 branch update/rebase and fresh Windows CI, then retarget/rebase dependent PR #13 after PR #8 is integrated. Finally run a live ComfyUI smoke test and one end-to-end image generation on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
+First obtain a passing Windows CI run for the synchronized PR #8 branch, then update dependent PR #13 to include the latest PR #8 head and rerun its tests. Finally run a live ComfyUI smoke test and one end-to-end image generation on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
