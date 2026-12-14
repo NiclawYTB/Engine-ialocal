@@ -148,8 +148,8 @@ class ModelScannerTests(unittest.TestCase):
             (root / "folder_paths.py").write_text("# marker", encoding="utf-8")
             found = discover_comfyui_installations([Path(temporary)], max_depth=2)
             self.assertEqual(len(found), 1)
-            self.assertEqual(found[0].root, root)
-            self.assertEqual(found[0].models_dir, root / "models")
+            self.assertEqual(found[0].root, root.resolve())
+            self.assertEqual(found[0].models_dir, root.resolve() / "models")
 
     def test_rejects_negative_discovery_depth(self) -> None:
         from localai_engine.models import discover_comfyui_installations
@@ -164,6 +164,30 @@ class ModelScannerTests(unittest.TestCase):
             self.skipTest("Windows drive-path semantics require Windows")
         scanner = ModelScanner({"checkpoints": r"C:\\AI\\ComfyUI\\models\\checkpoints"})
         self.assertIsNotNone(scanner)
+
+
+    def test_malformed_weight_is_only_reported_as_readable_not_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "checkpoints"
+            root.mkdir()
+            (root / "broken.safetensors").write_bytes(b"not a safetensors header")
+            result = ModelScanner({"checkpoints": root}).scan()
+            self.assertEqual(len(result.models), 1)
+            # readable means basic filesystem access only; no weight parser runs.
+            self.assertTrue(result.models[0].readable)
+
+    def test_reports_permission_error_without_dropping_model(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "loras"
+            root.mkdir()
+            (root / "private.safetensors").write_bytes(b"weights")
+            with patch.object(Path, "open", side_effect=PermissionError("access denied")):
+                result = ModelScanner({"loras": root}).scan()
+            self.assertEqual(len(result.models), 1)
+            self.assertFalse(result.models[0].readable)
+            self.assertIn("access denied", result.models[0].issue.lower())
 
 
 if __name__ == "__main__":
