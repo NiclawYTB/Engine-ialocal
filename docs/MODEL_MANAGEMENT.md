@@ -22,7 +22,7 @@ The default directory map follows ComfyUI's `folder_paths.py` registry and retai
 
 ComfyUI's standard weight-file extension set currently includes `.ckpt`, `.pt`, `.pt2`, `.bin`, `.pth`, `.safetensors`, `.pkl`, and `.sft`. The scanner uses the directory category as the primary type signal; extensions alone cannot distinguish a checkpoint from a LoRA or VAE. Folder-based Diffusers repositories and YAML config files are not indexed as individual weight files in this first increment.
 
-References: [ComfyUI `folder_paths.py`](https://github.com/comfyanonymous/ComfyUI/blob/master/folder_paths.py) and [ComfyUI extra model paths example](https://github.com/comfyanonymous/ComfyUI/blob/master/extra_model_paths.yaml.example).
+References: [ComfyUI `folder_paths.py`](https://github.com/comfyorg/comfyui/blob/master/folder_paths.py) and [ComfyUI extra model paths example](https://github.com/comfyorg/comfyui/blob/master/extra_model_paths.yaml.example).
 
 ## Python API
 
