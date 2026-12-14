@@ -1,14 +1,14 @@
 # Project Status
 
 > Last updated: 2026-12-14
-> Status: Main contains the local ComfyUI runtime and redirect protections. Desktop foundation PR #10 is fully CI-validated; workspace PR #11 is synchronized and its Windows executable build is still running.
+> Status: Main contains the local ComfyUI runtime and redirect protections. Desktop foundation PR #10 has passed its initial Windows executable workflow; its expanded Rust-test workflow and stacked workspace PR #11 are being validated.
 
 ## Repository snapshot
 
 - Repository: NiclawYTB/Engine-ialocal
 - Default branch: main
 - Main HEAD: 78314e12876910e1f7f2a8e37731d409a476d496
-- Desktop foundation base: PR #10, latest head d38ccbc9eb5209b7ce7ebe6a1848c8e5b2b3c7ae
+- Desktop foundation base: PR #10, latest head 8f958b792fb41a324f8317e864a62028a026a867
 - Desktop workspace branch: feat/desktop-workspace-pages
 - Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
 
@@ -25,19 +25,19 @@
 - Narrow check_runtime IPC command invokes the existing CLI without a shell.
 - Loopback URL validation in frontend and native host.
 - Synchronized with main; zero commits behind.
-- Full Windows desktop workflow passed in run 49354186043, including frontend tests, TypeScript/Vite production build, cargo check, no-bundle executable build, executable verification, and artifact upload.
-- No interactive desktop launch or clean-machine validation is claimed.
+- Windows workflow 49354186043 passed frontend tests, TypeScript/Vite production build, cargo check, executable build, executable verification, and artifact upload before the cargo test step was added.
+- Expanded workflow run 49355909738 includes cargo test; it was in progress at the last check.
 
 ## PR #11 — desktop workspace pages (this branch)
 
-- Synchronized with latest PR #10 head d38ccbc; Git comparison reports zero commits behind the base. PR #10's full Windows workflow passed on code head 832cbe0; later PR #10 commits update documentation only.
+- Synchronized with latest PR #10 head 8f958b7; Git comparison reports zero commits behind the base.
+- The Desktop workflow file now matches PR #10 exactly, including the native Rust cargo test step.
 - Adds overview, generation, models, gallery, history, and settings navigation.
 - Generation form validates positive prompt, dimensions, steps, CFG scale, and optional seed.
 - Generation settings persist locally and cannot be saved while invalid.
 - Models, gallery, and history remain honest empty states.
 - Image execution remains disabled because there is no reviewed mapping from the UI fields to a ComfyUI API workflow.
-- QA blocker: the current PR #11 diff removes the `cargo test --manifest-path src-tauri/Cargo.toml` step added by the latest PR #10 workflow. This would drop the native Rust unit-test gate from the stacked desktop workflow. QA requested the Tauri/build owner preserve that step; PR #10's own run 49355909738 is testing it. Do not approve #11 until the workflow diff is reconciled.
-- Windows workflow 49354579552 has passed frontend tests, TypeScript/Vite production build, and cargo check; Tauri executable build is still running.
+- Previous PR #11 run 49354579552 passed the older workflow, including executable artifact upload. Expanded run 49356194430 includes cargo test and was in progress at the last check.
 
 ## Other open integration work
 
@@ -59,7 +59,7 @@
 
 ## Next integration sequence
 
-1. Finish PR #11 Windows executable build and inspect the artifact.
+1. Complete expanded PR #10 and PR #11 Windows workflows, including cargo test and executable artifact checks.
 2. Keep PR #11 stacked until PR #10 is integrated by the maintainer.
 3. Connect the generation form only after a reviewed ComfyUI workflow contract exists.
 4. Validate live ComfyUI and physical RX 6650 XT behavior before claiming inference support.
