@@ -35,11 +35,12 @@ A milestone is complete only when its acceptance criteria are met. Planned work 
 - [x] Implement the Tauri 2 + React desktop foundation in PR #10.
 - [x] Keep native IPC narrowly scoped and restrict runtime URLs to loopback.
 - [x] Synchronize PR #10 with main while preserving both histories.
-- [ ] Pass the complete Windows desktop workflow on the synchronized PR #10 head.
+- [x] Pass the complete Windows desktop workflow on the synchronized PR #10 head (run 49378079902; executable verified and artifact uploaded).
 - [x] Add workspace navigation and locally persisted generation settings in PR #11.
 - [x] Restore saved generation settings defensively and cover malformed persisted values with tests.
+- [x] Implement dark/light appearance and live system theme following, with unit coverage for preference resolution.
 - [x] Reconcile stacked PR #11 with the synchronized PR #10 base.
-- [ ] Pass the complete Windows desktop workflow on the corrected PR #11 head.
+- [ ] Re-run the complete Windows desktop workflow after the light/system theme implementation (the preceding corrected-head run 49378226208 passed).
 - [ ] Verify interactive native launch and local CLI discovery on a clean Windows 11 machine.
 - [x] Keep generation execution unavailable until UI settings map to a reviewed ComfyUI API workflow.
 - [ ] Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
