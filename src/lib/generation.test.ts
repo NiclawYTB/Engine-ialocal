@@ -16,4 +16,13 @@ describe("validateGenerationSettings", () => {
     const errors = validateGenerationSettings({ ...DEFAULT_GENERATION_SETTINGS, prompt: "test", steps: 0, cfg: 31, seed: "-2" });
     expect(errors).toHaveLength(3);
   });
+  it("rejects whitespace-only prompts, non-finite CFG and unsafe integer seeds", () => {
+    const errors = validateGenerationSettings({
+      ...DEFAULT_GENERATION_SETTINGS,
+      prompt: "   ",
+      cfg: Number.POSITIVE_INFINITY,
+      seed: "9007199254740992",
+    });
+    expect(errors).toHaveLength(3);
+  });
 });
