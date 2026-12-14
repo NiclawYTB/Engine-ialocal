@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14  
-> Status: ComfyUI runtime MVP is on main; reliability follow-up is proposed on feat/runtime-reliability; live ComfyUI and GPU validation remain pending.
+> Status: ComfyUI runtime MVP and redirect blocking are on main; PR #8 carries runtime reliability safeguards; live ComfyUI and GPU validation remain pending.
 
 ## 1. Repository snapshot
 
@@ -11,7 +11,7 @@
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
-The initial runtime implementation was merged through PR #2. Redirect hardening is proposed separately in PR #6. This reliability follow-up is developed independently and does not duplicate the redirect or history-status changes.
+The initial runtime implementation was merged through PR #2. Redirect hardening from PR #6 is now merged into main at 78314e1. PR #8 is synchronized with that change while retaining timeout, prompt-ID, MIME, HTTP-error, cancellation, and atomic-save safeguards. PR #13 is stacked on PR #8 for concurrent-generation isolation and bounded history waits.
 
 ## 2. Product target
 
@@ -31,7 +31,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Unit tests for URL restrictions, submission, workflow errors, completion polling, and image saving.
 - [x] Windows GitHub Actions workflow for Python 3.11 and 3.12.
 
-## 4. Proposed reliability improvements (feat/runtime-reliability)
+## 4. Reliability improvements on feat/runtime-reliability (PR #8)
 
 - [x] Add an explicit ComfyUI interrupt request and send it on CLI Ctrl+C during generation.
 - [x] Validate prompt IDs before using them in history routes.
@@ -41,7 +41,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Validate JSON response content types and reject malformed history status/output metadata.
 - [x] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
 
-These changes are committed on the reliability branch. Windows GitHub Actions run 49300174483 passed the full unit-test suite on Python 3.11 and 3.12. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
+Redirect blocking is inherited from PR #6 and regression-tested for GET plus POST 307/308. Windows GitHub Actions run 49300174483 passed the reliability suite on Python 3.11 and 3.12 before synchronization. PR #13 adds concurrent-generation and bounded-wait coverage on top of PR #8. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. Live-version compatibility remains unverified.
 
 ## 5. Not implemented or not validated yet
 
@@ -74,11 +74,11 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 - Mandatory repository instructions, status, roadmap, README, source, tests, branches, commits, pull requests #2/#6/#7, and recent GitHub Actions runs were inspected before implementation.
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
-- Windows GitHub Actions run 49300174483 passed on Python 3.11 and 3.12 for the expanded reliability suite.
+- Windows GitHub Actions run 49300174483 passed on Python 3.11 and 3.12 for the pre-synchronization reliability suite.
 - PR #6's POST redirect regressions (307/308) passed on Windows in run 49299856266 on Python 3.11 and 3.12.
 - No live ComfyUI server was available for integration testing.
 - No RX 6650 XT generation or performance test has been performed.
 
 ## 9. Next recommended task
 
-Run the full Windows CI suite on the reliability PR. Then run a live ComfyUI smoke test and one end-to-end image generation on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
+Complete Windows CI for synchronized PR #8, then retarget/rebase dependent PR #13 after PR #8 is integrated. Finally run a live ComfyUI smoke test and one end-to-end image generation on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
