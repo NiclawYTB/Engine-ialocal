@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14  
-> Status: ComfyUI runtime MVP is on main; reliability follow-up is proposed on feat/runtime-reliability; live ComfyUI and GPU validation remain pending.
+> Status: ComfyUI runtime MVP and HTTP redirect hardening are on main; runtime reliability and concurrent-generation follow-ups remain open in PRs #8 and #13; live ComfyUI and GPU validation remain pending.
 
 ## 1. Repository snapshot
 
@@ -11,7 +11,7 @@
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
-The initial runtime implementation was merged through PR #2. Redirect hardening is proposed separately in PR #6. This reliability follow-up is developed independently and does not duplicate the redirect or history-status changes.
+The initial runtime implementation was merged through PR #2 and HTTP redirect hardening through PR #6 (main HEAD 78314e1). Runtime reliability is proposed in PR #8; this concurrency follow-up is stacked on PR #8 and does not duplicate its cancellation, response-validation, or atomic-download changes. PR #8 must be rebased onto the updated main before it is merged.
 
 ## 2. Product target
 
@@ -28,6 +28,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Polling of workflow history until success or failure.
 - [x] Retrieval of generated images through ComfyUI's view endpoint.
 - [x] Loopback-only URL policy.
+- [x] Refuse HTTP redirects for all runtime requests, including POST workflow redirects (merged through PR #6).
 - [x] Unit tests for URL restrictions, submission, workflow errors, completion polling, and image saving.
 - [x] Windows GitHub Actions workflow for Python 3.11 and 3.12.
 
@@ -91,4 +92,4 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 ## 10. Next recommended task
 
-Merge prerequisite PRs in the documented order, then run a live ComfyUI smoke test with two independent workflows and record scheduling, cancellation, and VRAM behavior on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
+Rebase PR #8 onto current main (PR #6 is already merged), then integrate this stacked concurrency follow-up. Afterward run a live ComfyUI smoke test with two independent workflows and record scheduling, cancellation, and VRAM behavior on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
