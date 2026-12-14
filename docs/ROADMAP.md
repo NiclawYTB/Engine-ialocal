@@ -15,8 +15,12 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Implement a dependency-free local ComfyUI HTTP client.
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
+- [x] Restrict runtime URLs to loopback addresses.
+- [ ] Refuse HTTP redirects for all runtime requests (PR #6; awaiting Windows CI).
+- [ ] Add and pass a regression test proving redirect targets are not contacted (PR #6; CI pending).
 - [x] Document Windows setup and API workflow export.
-- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12.
+- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 for the main runtime baseline.
+- [ ] Bring history status payload validation from PR #7 onto main.
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
@@ -53,7 +57,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 - [ ] Automated tests and CI.
 - [ ] Diagnostics and repeatable benchmarks.
-- [ ] Windows packaging and clean-machine validation.
+- [ ] Windows installer / packaged release and clean-machine validation.
 - [ ] User and contributor documentation.
 
 **Exit criteria:** reproducible build and documented installation on Windows 11.
