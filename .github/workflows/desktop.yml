@@ -4,7 +4,7 @@ on:
     branches: [main, "feat/desktop-foundation"]
     paths: ["src/**", "src-tauri/**", "package.json", "package-lock.json", "vite.config.ts", "vitest.config.ts", "tsconfig.json", "docs/**", ".github/workflows/desktop.yml"]
   pull_request:
-    paths: ["src/**", "src-tauri/**", "package.json", "vite.config.ts", "vitest.config.ts", "tsconfig.json", ".github/workflows/desktop.yml"]
+    paths: ["src/**", "src-tauri/**", "package.json", "package-lock.json", "vite.config.ts", "vitest.config.ts", "tsconfig.json", "docs/**", ".github/workflows/desktop.yml"]
 jobs:
   desktop:
     runs-on: windows-latest
