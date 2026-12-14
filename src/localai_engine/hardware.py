@@ -97,7 +97,7 @@ def detect_backend_candidates() -> tuple[BackendInfo, ...]:
     directml = _find_spec("torch_directml")
     vulkan_binding = _find_spec("vulkan")
     vulkan_loader = _find_library("vulkan-1") if platform.system() == "Windows" else _find_library("vulkan")
-    hip_runtime = _find_library("amdhip64") if platform.system() == "Windows" else _find_library("amdhip64")
+    hip_runtime = _find_library("amdhip64")
 
     def status(package: bool, runtime: bool | None) -> str:
         if package or runtime is True:
@@ -105,6 +105,12 @@ def detect_backend_candidates() -> tuple[BackendInfo, ...]:
         if runtime is False:
             return "not_detected"
         return "package_missing"
+
+    hip_status = (
+        "runtime_detected_unvalidated" if hip_runtime
+        else "torch_present_hip_unconfirmed" if torch
+        else "not_detected"
+    )
 
     return (
         BackendInfo(
@@ -123,7 +129,7 @@ def detect_backend_candidates() -> tuple[BackendInfo, ...]:
         ),
         BackendInfo(
             name="rocm_hip",
-            detection_status=status(torch, hip_runtime),
+            detection_status=hip_status,
             python_package_detected=torch,
             runtime_library_detected=hip_runtime,
             note="PyTorch package and HIP runtime library are only prerequisites; inspect torch.version.hip in the actual ComfyUI environment and run inference tests.",
@@ -328,6 +334,8 @@ def detect_hardware(*, timeout: float = 12.0) -> HardwareInfo:
     if isinstance(raw_gpus, dict):
         raw_gpus = [raw_gpus]
     gpus: list[GPUInfo] = []
+    if not raw_gpus:
+        diagnostics.append("Windows CIM did not return any display adapters.")
     if isinstance(raw_gpus, list):
         for item in raw_gpus:
             if not isinstance(item, dict) or not item.get("name"):
