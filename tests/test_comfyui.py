@@ -111,10 +111,12 @@ class ComfyUIClientTests(unittest.TestCase):
 
     def test_network_and_http_errors_are_reported_without_retrying(self):
         client = ComfyUIClient()
-        with patch("localai_engine.comfyui.urlopen", side_effect=URLError("connection refused")) as open_url:
+        with patch("localai_engine.comfyui.build_opener") as build_opener:
+            opener = build_opener.return_value
+            opener.open.side_effect = URLError("connection refused")
             with self.assertRaisesRegex(ComfyUIError, "Cannot reach ComfyUI"):
                 client.submit_prompt({"1": {"class_type": "SaveImage", "inputs": {}}})
-            self.assertEqual(open_url.call_count, 1)
+            self.assertEqual(opener.open.call_count, 1)
 
         http_error = HTTPError(
             "http://127.0.0.1:8188/system_stats",
@@ -123,17 +125,107 @@ class ComfyUIClientTests(unittest.TestCase):
             hdrs=None,
             fp=BytesIO(b"temporary server failure"),
         )
-        with patch("localai_engine.comfyui.urlopen", side_effect=http_error):
+        with patch("localai_engine.comfyui.build_opener") as build_opener:
+            build_opener.return_value.open.side_effect = http_error
             with self.assertRaisesRegex(ComfyUIError, "HTTP 503"):
                 client.system_stats()
 
     def test_generation_deadline_caps_in_flight_history_request_timeout(self):
         client = ComfyUIClient(timeout=10)
         with patch("localai_engine.comfyui.time.monotonic", side_effect=[10.0, 10.025]):
-            with patch("localai_engine.comfyui.urlopen", side_effect=TimeoutError("request timed out")) as open_url:
+            with patch("localai_engine.comfyui.build_opener") as build_opener:
+                opener = build_opener.return_value
+                opener.open.side_effect = TimeoutError("request timed out")
                 with self.assertRaisesRegex(ComfyUIError, "Cannot reach ComfyUI"):
                     client.wait_for_completion("prompt-123", timeout=0.1)
-        self.assertAlmostEqual(open_url.call_args.kwargs["timeout"], 0.075)
+        self.assertAlmostEqual(opener.open.call_args.kwargs["timeout"], 0.075)
+
+    def test_http_redirects_are_rejected_without_contacting_target(self):
+        target_hits: list[str] = []
+
+        class TargetHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                target_hits.append(self.path)
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"should": "not be reached"}')
+
+            def log_message(self, format, *args):
+                pass
+
+        target_server = ThreadingHTTPServer(("127.0.0.1", 0), TargetHandler)
+        target_thread = Thread(target=target_server.serve_forever, daemon=True)
+        target_thread.start()
+
+        class RedirectHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{target_server.server_port}/collect")
+                self.end_headers()
+
+            def log_message(self, format, *args):
+                pass
+
+        redirect_server = ThreadingHTTPServer(("127.0.0.1", 0), RedirectHandler)
+        redirect_thread = Thread(target=redirect_server.serve_forever, daemon=True)
+        redirect_thread.start()
+        try:
+            client = ComfyUIClient(f"http://127.0.0.1:{redirect_server.server_port}")
+            with self.assertRaisesRegex(ComfyUIError, "redirects are disabled"):
+                client.system_stats()
+            self.assertEqual(target_hits, [])
+        finally:
+            redirect_server.shutdown()
+            redirect_server.server_close()
+            redirect_thread.join(timeout=2)
+            target_server.shutdown()
+            target_server.server_close()
+            target_thread.join(timeout=2)
+
+    def test_post_redirects_never_forward_workflow_to_target(self):
+        workflow = {"1": {"class_type": "SaveImage", "inputs": {"filename_prefix": "private-workflow"}}}
+        for redirect_code in (307, 308):
+            target_posts: list[tuple[str, bytes]] = []
+
+            class TargetHandler(BaseHTTPRequestHandler):
+                def do_POST(self):
+                    body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+                    target_posts.append((self.path, body))
+                    self.send_response(200)
+                    self.end_headers()
+
+                def log_message(self, format, *args):
+                    pass
+
+            target_server = ThreadingHTTPServer(("127.0.0.1", 0), TargetHandler)
+            target_thread = Thread(target=target_server.serve_forever, daemon=True)
+            target_thread.start()
+
+            class RedirectHandler(BaseHTTPRequestHandler):
+                def do_POST(self):
+                    self.send_response(redirect_code)
+                    self.send_header("Location", f"http://127.0.0.1:{target_server.server_port}/collect-workflow")
+                    self.end_headers()
+
+                def log_message(self, format, *args):
+                    pass
+
+            redirect_server = ThreadingHTTPServer(("127.0.0.1", 0), RedirectHandler)
+            redirect_thread = Thread(target=redirect_server.serve_forever, daemon=True)
+            redirect_thread.start()
+            try:
+                client = ComfyUIClient(f"http://127.0.0.1:{redirect_server.server_port}")
+                with self.subTest(redirect_code=redirect_code):
+                    with self.assertRaisesRegex(ComfyUIError, "redirects are disabled"):
+                        client.submit_prompt(workflow, "client-test")
+                    self.assertEqual(target_posts, [])
+            finally:
+                redirect_server.shutdown()
+                redirect_server.server_close()
+                redirect_thread.join(timeout=2)
+                target_server.shutdown()
+                target_server.server_close()
+                target_thread.join(timeout=2)
 
     def test_submit_prompt_sends_workflow_and_returns_id(self):
         client = FakeComfyUIClient([{"prompt_id": "job-123", "number": 1}])
