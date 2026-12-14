@@ -17,7 +17,7 @@ from unittest.mock import patch
 from localai_engine.comfyui import ComfyUIClient, ComfyUIError
 
 
-PNG_BYTES = b"\\x89PNG\\r\\n\\x1a\\n" + b"test-image-payload"
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"test-image-payload"
 
 
 class FakeComfyUIClient(ComfyUIClient):
