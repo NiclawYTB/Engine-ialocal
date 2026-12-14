@@ -120,7 +120,13 @@ class ComfyUIClient:
             history = self.get_history(prompt_id)
             entry = history.get(prompt_id)
             if isinstance(entry, dict):
-                status = entry.get("status") or {}
+                status = entry.get("status")
+                if status is None:
+                    status = {}
+                elif not isinstance(status, Mapping):
+                    raise ComfyUIError(
+                        f"ComfyUI returned an invalid status payload for workflow {prompt_id}."
+                    )
                 status_name = str(status.get("status_str", "")).lower()
                 if status_name in {"error", "failed"}:
                     raise ComfyUIError(f"ComfyUI workflow {prompt_id} failed: {status.get('messages', status)}")
