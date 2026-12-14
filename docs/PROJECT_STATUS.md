@@ -89,3 +89,12 @@ The desktop work does not modify the Python runtime or GPU modules. Generation, 
 Repository state correction: PR #2 has since merged the Python runtime into main. PR #6 (redirect hardening) remains open. PR #7's history-status validation was merged into `feat/comfyui-runtime-poc`, not into main, and must not be counted as a mainline feature until separately integrated.
 
 Next desktop task: verify the split configuration in Windows CI, then add a generated and reviewed npm lockfile so clean installs can use `npm ci`.
+
+
+### Windows Tauri icon repair — 2026-12-14
+
+- Added `src-tauri/icons/icon.ico`, a real 32×32, 32-bit RGBA Windows ICO image with an AND transparency mask.
+- Declared the resource under `bundle.icon` in `src-tauri/tauri.conf.json`. Bundling remains disabled; this is not an installer or packaged release.
+- `src-tauri/build.rs` remains the standard `tauri_build::build()` entry point. No custom Windows resource embedding was present or needed for this icon configuration.
+- Extended the Windows desktop workflow to run `cargo check`, execute `tauri build --no-bundle`, assert that `src-tauri/target/release/localai-engine-desktop.exe` exists, and upload that executable as an Actions artifact.
+- The new Windows Actions validation is pending. No local Windows build, executable launch, or clean-machine dependency validation has been performed in this session.
