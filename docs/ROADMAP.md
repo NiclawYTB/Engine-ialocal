@@ -17,13 +17,13 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Add history polling and image output retrieval.
 - [x] Document Windows setup and API workflow export.
 - [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 on the original runtime baseline.
-- [x] Add explicit ComfyUI interruption on CLI Ctrl+C (ComfyUI's interrupt is global, not prompt-specific).
-- [x] Validate prompt IDs before building history routes.
-- [x] Reject non-finite and non-positive timeout/poll values.
-- [x] Validate JSON content types and history/output response structures.
-- [x] Validate image response content types before saving.
-- [x] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
-- [x] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
+- [ ] Add explicit ComfyUI interruption on CLI Ctrl+C (ComfyUI's interrupt is global, not prompt-specific).
+- [ ] Validate prompt IDs before building history routes.
+- [ ] Reject non-finite and non-positive timeout/poll values.
+- [ ] Validate JSON content types and history/output response structures.
+- [ ] Validate image response content types before saving.
+- [ ] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
+- [ ] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
 - [x] Pass POST redirect exfiltration regressions for 307/308 on Windows CI (PR #6, run 49299856266).
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
@@ -32,14 +32,14 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 ## M2 — Hardware and backend capability layer
 
-- [x] Implement best-effort Windows GPU identity/vendor/driver, CPU, OS, and system RAM inventory.
-- [x] Add standalone JSON hardware report and graceful unavailable-field handling.
-- [x] Query dedicated VRAM capacity through DXGI when exact PCI vendor/device matching succeeds (PR #9; automated simulation only).
-- [x] Reject conflicting DXGI capacities for duplicate PCI IDs instead of choosing an arbitrary adapter.
-- [x] Expose separate prerequisite, experimental, runtime-initialization, and inference-validation fields for backend diagnostics.
-- [x] Detect candidate DirectML/Vulkan/ROCm-HIP/CPU prerequisites without claiming inference support (PR #9).
-- [x] Document backend constraints and the distinction between package detection and validated inference.
-- [x] Pass the expanded Windows hardware and full repository suite on Python 3.11 and 3.12 (27 tests per job; PR run 49327201460).
+- [ ] Implement best-effort Windows GPU identity/vendor/driver, CPU, OS, and system RAM inventory.
+- [ ] Add standalone JSON hardware report and graceful unavailable-field handling.
+- [ ] Query dedicated VRAM capacity through DXGI when exact PCI vendor/device matching succeeds (proposed in PR #9; automated simulation only).
+- [ ] Reject conflicting DXGI capacities for duplicate PCI IDs instead of choosing an arbitrary adapter.
+- [ ] Expose separate prerequisite, experimental, runtime-initialization, and inference-validation fields for backend diagnostics.
+- [ ] Detect candidate DirectML/Vulkan/ROCm-HIP/CPU prerequisites without claiming inference support (proposed in PR #9).
+- [ ] Document backend constraints and the distinction between package detection and validated inference.
+- [ ] Pass the expanded Windows hardware and full repository suite on Python 3.11 and 3.12 (27 tests per job; PR run 49327201460).
 - [ ] Validate DXGI VRAM capacity and AMD driver detection on a real Windows 11 RX 6650 XT.
 - [ ] Verify multi-adapter enumeration and PCI matching on physical hardware.
 - [ ] Add current dedicated/shared GPU memory usage monitoring.

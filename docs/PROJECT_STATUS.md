@@ -12,7 +12,7 @@
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
-The initial runtime implementation was merged through PR #2. Redirect hardening is proposed separately in PR #6. The reliability follow-up is proposed in PR #8. Hardware inventory and backend discovery are proposed in PR #9. PR #7's history-status validation change was merged into feat/comfyui-runtime-poc, not main, and remains to be brought into the mainline separately.
+The initial runtime implementation was merged through PR #2. Redirect hardening from PR #6 is merged into main at 78314e1. Runtime reliability is proposed in PR #8; Windows CI is being rerun after synchronization. Hardware inventory and backend discovery are proposed in PR #9. Desktop foundation/workspace are proposed in PRs #10 and #11, model discovery in PR #12, and concurrent-generation coverage in stacked PR #13. PR #7's history-status validation change was merged into feat/comfyui-runtime-poc, not main, and remains to be brought into the mainline separately.
 
 ## 2. Product target
 
@@ -22,7 +22,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 
 ## 3. Implemented on main
 
-- [x] Python package metadata and CLI entry point.
+- [ ] Python package metadata and CLI entry point.
 - [x] Dependency-free ComfyUI HTTP client using Python standard library.
 - [x] Local runtime status check using ComfyUI system information.
 - [x] API-format workflow submission to ComfyUI.
@@ -32,9 +32,9 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Unit tests for URL restrictions, submission, workflow errors, completion polling, and image saving.
 - [x] Windows GitHub Actions workflow for Python 3.11 and 3.12.
 
-## 4. Proposed reliability improvements (feat/runtime-reliability, PR #8)
+## 4. Pending reliability improvements (feat/runtime-reliability, PR #8)
 
-- [x] Add an explicit ComfyUI interrupt request and send it on CLI Ctrl+C during generation.
+- [ ] Add an explicit ComfyUI interrupt request and send it on CLI Ctrl+C during generation.
 - [x] Validate prompt IDs before using them in history routes.
 - [x] Reject zero, negative, NaN, and infinite request/poll/wait timeouts.
 - [x] Save downloaded images through same-directory temporary files and atomic replacement.
@@ -42,7 +42,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Validate JSON response content types and reject malformed history status/output metadata.
 - [x] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
 
-These changes are committed on the reliability branch. Windows GitHub Actions run 49300174483 passed the full unit-test suite on Python 3.11 and 3.12. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
+These changes are present only on the open PR #8 branch and are not implemented on main. Earlier Windows run 49300174483 passed before the latest synchronization; a fresh Windows run is pending. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
 
 ## 5. Proposed hardware inventory and backend discovery (feat/hardware-detection, PR #9)
 
