@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14
-> Status: ComfyUI runtime and redirect protection are on main. Read-only ComfyUI model discovery is implemented on PR #12; Windows CI passed. Live ComfyUI and GPU validation remain pending.
+> Status: ComfyUI runtime and redirect protection are on main. Read-only ComfyUI model discovery is implemented on PR #12; Windows CI passed before the latest Diffusers marker symlink regression fix. Live ComfyUI and GPU validation remain pending.
 
 ## 1. Repository snapshot
 
@@ -35,9 +35,9 @@ These code paths are not proof of successful generation on the target GPU.
 - Diffusers directory bundles are identified by model_index.json.
 - Bounded discovery of existing ComfyUI installations using main.py, folder_paths.py, and models/ markers; discovery does not execute code or scan entire drives.
 - ModelScanResult.to_dict() provides a JSON-serializable read-only snapshot for Desktop IPC.
-- Path checks report missing directories, empty/unreadable files, outside-root file symlinks, and traversal errors.
+- Path checks report missing directories, empty/unreadable files, outside-root file symlinks, outside-root Diffusers marker symlinks, and traversal errors.
 - No downloads, imports, deserialization, execution, moves, renames, or deletion are implemented.
-- GitHub Actions run 49327545329 passed all 24 repository tests on Windows with Python 3.11 and 3.12 on the current PR #12 head (branch synced with main at 78314e1).
+- GitHub Actions run 49354948756 passed all repository tests on Windows with Python 3.11 and 3.12 on the previous PR #12 head. The external Diffusers marker symlink regression fix is now pushed and requires a fresh CI run.
 
 A basic read check does not validate file format, model integrity, architecture, or compatibility.
 
@@ -46,13 +46,13 @@ A basic read check does not validate file format, model integrity, architecture,
 - [ ] PR #7 history-status validation is not on main.
 - [ ] Live ComfyUI connection and end-to-end image generation on Windows 11.
 - [ ] GPU/backend detection and validated RX 6650 XT inference.
-- [ ] Desktop model-manager UI and persisted model-directory settings (Agent 3 / PRs #10–#11).
+- [ ] Desktop model-manager UI and persisted model-directory settings (PRs #10–#11).
 - [ ] Deep metadata/integrity inspection.
 - [ ] Generation queue, history, monitoring, and Windows packaging.
 
 ## 6. Desktop integration contract
 
-Agent 3 can consume the read-only Python API:
+The desktop can consume the read-only Python API:
 
 ```python
 from localai_engine.models import discover_comfyui_installations, scan_comfyui_models
@@ -70,6 +70,7 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 ## 8. Validation and next task
 
-- Windows GitHub Actions run 49327545329 passed all 24 repository tests on Python 3.11 and 3.12.
+- Windows GitHub Actions run 49354948756 passed the pre-fix model-discovery tests on Python 3.11 and 3.12.
+- A regression test now covers an external symlink used as a Diffusers model_index.json marker; CI for the new head is pending.
 - No live ComfyUI server or RX 6650 XT inference test was available.
-- Next: integrate the read-only model inventory with Agent 3, then validate live ComfyUI generation on a documented Windows 11 machine.
+- Next: finish PR #12's security review, then validate live ComfyUI generation on a documented Windows 11 machine.
