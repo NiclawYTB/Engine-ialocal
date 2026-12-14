@@ -72,7 +72,7 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 - GitHub Actions run 49296899700 passed on Windows for the main runtime baseline.
 - GitHub Actions run 49297075906 passed on Windows for Python 3.11 and 3.12 on feat/comfyui-runtime-poc, which includes the separate PR #7 history-status validation change.
-- PR #6's redirect regression test has not yet been run in CI; PR #6 is being retargeted to main so the pull_request workflow can validate it.
+- PR #6's redirect regression test has not yet been run in CI; PR #6 now targets main; its Windows pull_request validation is pending.
 - No live ComfyUI server was available for integration testing.
 - No RX 6650 XT generation or performance test has been performed.
 
