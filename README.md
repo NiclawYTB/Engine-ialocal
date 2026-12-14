@@ -50,4 +50,4 @@ The AMD Radeon RX 6650 XT (8 GB) is the initial reference GPU, but no backend is
 
 ## License
 
-MIT. See LICENSE.
+The repository license has not yet been selected.
