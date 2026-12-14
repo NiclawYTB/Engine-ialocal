@@ -40,7 +40,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 **Exit criteria:** app can start, connect to the local runtime, and guide the user through setup.
 
-## M4 — Image-generation workflow
+## M3.5 — Model discovery foundation <in progress>\n\n- [x] Add a read-only scanner for ComfyUI checkpoint, LoRA, VAE, ControlNet, and related model folders.\n- [x] Recognize ComfyUI-supported weight extensions and legacy folder aliases.\n- [x] Report missing directories, empty/unreadable files, and path-safety issues.\n- [x] Add scanner unit tests and model-management documentation.\n- [ ] Integrate discovery with persisted settings and the desktop UI.\n- [ ] Add safe model metadata inspection and an explicitly user-confirmed download workflow.\n\n**Exit criteria:** users can configure model locations, inspect a truthful local inventory, and understand file validation status.\n\n## M4 — Image-generation workflow
 
 - [ ] Prompt and generation settings.
 - [ ] Queue, progress, and cancellation.
