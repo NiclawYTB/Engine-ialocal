@@ -35,8 +35,9 @@ A milestone is complete only when its acceptance criteria are met. Planned work 
 - [x] Implement the Tauri 2 + React desktop foundation in PR #10.
 - [x] Keep native IPC narrowly scoped and restrict runtime URLs to loopback.
 - [x] Retain frontend tests, TypeScript/Vite build, Rust checks/tests, and Windows executable verification in CI.
-- [ ] Synchronize PR #10 with current main and pass the complete Windows desktop workflow on the synchronized head.
-- [ ] Revalidate PR #11 after synchronizing it with the updated PR #10 base.
+- [x] Synchronize PR #10 with current main while preserving both histories.
+- [x] Pass the complete Windows desktop workflow on PR #10 code head `e63c5e4` (run 49378079902; EXE verified and artifact uploaded).
+- [ ] Commit a frontend dependency lockfile and use `npm ci` for reproducible CI installs.
 - [ ] Verify interactive native launch and local CLI discovery on a clean Windows 11 machine.
 - [ ] Integrate the desktop PRs only after maintainer review and explicit approval.
 - [x] Keep generation execution unavailable until UI settings map to a reviewed ComfyUI API workflow.
