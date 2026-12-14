@@ -32,9 +32,9 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Loopback-only ComfyUI status check through the existing CLI.
 - [x] Narrow native IPC command; no arbitrary shell bridge.
 - [x] Pass PR #10 Windows frontend, TypeScript/Vite build, cargo check, no-bundle executable build, executable verification, and artifact upload (run 49354186043; before adding the native Rust test step).
-- [ ] Pass expanded PR #10 workflow including cargo test (run 49356298928; cargo test step in progress).
+- [ ] [ ] Fix and pass expanded PR #10 workflow including cargo test (run 49356298928 failed on IPv6 localhost validation; fix 0a9c448; rerun 49357275448 in progress).
 - [x] PR #11 workspace navigation and locally persisted, validated generation settings.
-- [ ] Pass expanded PR #11 workflow including cargo test and executable artifact verification (run 49356194430; in progress at last check).
+- [ ] Pass expanded PR #11 workflow including cargo test and executable artifact verification (run 49357349755; frontend/type checks passed, Tauri compile in progress).
 - [ ] Verify native launch and clean-machine runtime discovery on Windows 11.
 
 **Exit criteria:** Windows desktop app starts reliably, connects to local ComfyUI, and guides the user through supported operations.
