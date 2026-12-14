@@ -15,16 +15,22 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Implement a dependency-free local ComfyUI HTTP client.
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
-- [x] Restrict runtime URLs to loopback addresses.
-- [ ] Refuse HTTP redirects for all runtime requests (PR #6; awaiting Windows CI).
-- [ ] Add and pass a regression test proving redirect targets are not contacted (PR #6; CI pending).
 - [x] Document Windows setup and API workflow export.
-- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 for the main runtime baseline.
-- [ ] Bring history status payload validation from PR #7 onto main.
+- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 on the original runtime baseline.
+- [x] Add explicit ComfyUI interruption on CLI Ctrl+C (ComfyUI's interrupt is global, not prompt-specific).
+- [x] Validate prompt IDs before building history routes.
+- [x] Reject non-finite and non-positive timeout/poll values.
+- [x] Validate JSON content types and history/output response structures.
+- [x] Validate image response content types before saving.
+- [x] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
+- [x] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
+- [x] Refuse HTTP redirects for all runtime requests (PR #6 merged into main at 78314e1).
+- [x] Add GET and POST 307/308 redirect-target isolation regressions (PR #6, Windows CI run 49299856266; retained on PR #8 branch).
+- [x] Re-run the complete Windows suite on the synchronized PR #8 head (Windows CI run 49353851140; Python 3.11 and 3.12).
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
-**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
+**Exit criteria:** one end-to-end local image generation flow works on a documented machine with predictable transport and response handling.
 
 ## M2 — Hardware and backend capability layer
 
@@ -57,7 +63,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 - [ ] Automated tests and CI.
 - [ ] Diagnostics and repeatable benchmarks.
-- [ ] Windows installer / packaged release and clean-machine validation.
+- [ ] Windows packaging and clean-machine validation.
 - [ ] User and contributor documentation.
 
 **Exit criteria:** reproducible build and documented installation on Windows 11.
