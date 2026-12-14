@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14  
-> Status: Initial ComfyUI runtime prototype is proposed in PR #2. Redirect hardening is proposed in PR #4. Live ComfyUI and RX 6650 XT validation remain pending.
+> Status: Initial ComfyUI runtime prototype is proposed in PR #2. Redirect hardening is proposed in PR #6. Live ComfyUI and RX 6650 XT validation remain pending.
 
 ## 1. Repository snapshot
 
@@ -10,7 +10,7 @@
 - Default branch: main
 - Permanent contributor instructions: AGENTS.md
 - Initial runtime implementation: PR #2, branch feat/comfyui-runtime-poc (open; not merged).
-- Redirect hardening: PR #4, branch fix/comfyui-no-redirects (open; not merged).
+- Redirect hardening: PR #6, branch fix/comfyui-no-redirects (open; not merged).
 - History response validation: proposed in this follow-up branch; not merged.
 
 ## 2. Product target
@@ -49,7 +49,7 @@ No GPU/backend combination is validated. RX 6650 XT / DirectML, Vulkan, ROCm/HIP
 
 ## 7. Validation performed
 
-- Read AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, README.md, inspected branches, recent commits, PR #2, and the concurrent redirect-hardening PR #4 before making this independent change.
+- Read AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, README.md, inspected branches, recent commits, PR #2, and the concurrent redirect-hardening PR #6 before making this independent change.
 - The existing PR #2 reports Windows CI run 49295222776 passing for Python 3.11 and 3.12.
 - This follow-up adds regression tests for malformed history status values; CI result is pending.
 - No live ComfyUI server or RX 6650 XT generation test was available in this session.
