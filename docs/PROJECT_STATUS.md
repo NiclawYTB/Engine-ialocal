@@ -41,7 +41,7 @@
 - Models, gallery, and history remain explicit empty states.
 - Generation execution remains disabled until a reviewed mapping to a ComfyUI API workflow exists.
 - Branch now includes the synchronized PR #10 head `e63c5e4` as a merge parent; PR #11 remains based on `feat/desktop-foundation`.
-- Corrected synchronized-head Windows desktop workflow run 49378226208 passed all frontend, TypeScript/Vite, Rust, EXE build, EXE verification, and artifact upload steps. Artifact: `localai-engine-desktop-windows-x64` (2,717,244 bytes; SHA-256 `51bc32a9085c63c5b20f0d72f81df0ea83ba9b505708f277936f69965587be15`). The theme behavior update in this session requires one additional CI run.
+- Corrected synchronized-head Windows desktop workflow run 49378226208 passed all frontend, TypeScript/Vite, Rust, EXE build, EXE verification, and artifact upload steps. Artifact: `localai-engine-desktop-windows-x64` (2,717,244 bytes; SHA-256 `51bc32a9085c63c5b20f0d72f81df0ea83ba9b505708f277936f69965587be15`). The latest theme-update Windows workflow run 49413443587 passed all frontend, TypeScript/Vite, Rust check/tests, Windows executable build, executable verification, and artifact upload steps. Artifact: `localai-engine-desktop-windows-x64` (2,718,390 bytes; SHA-256 `852a7a9516b3f63d7e138ef1956cce579a72b20cfe20e8703539eb7e9e62deb9`).
 
 ## Other open pull requests
 
@@ -62,13 +62,12 @@
 ## Validation facts
 
 - PR #10 synchronized-head Windows desktop workflow run 49378079902 completed successfully, including executable verification and artifact upload.
-- PR #11 corrected-head Windows desktop workflow run 49378226208 completed successfully, including executable verification and artifact upload. The later light/system theme commits are awaiting a fresh run.
+- PR #11 corrected-head Windows desktop workflow run 49378226208 completed successfully, including executable verification and artifact upload. The later light/system theme commits passed Windows workflow run 49413443587, including frontend tests, TypeScript/Vite, Rust check/tests, Windows EXE build, verification, and artifact upload. Artifact: `localai-engine-desktop-windows-x64` (2,718,390 bytes; SHA-256 `852a7a9516b3f63d7e138ef1956cce579a72b20cfe20e8703539eb7e9e62deb9`).
 - These CI runs validate compilation and automated tests only. They do not prove interactive Windows launch, clean-machine operation, live ComfyUI inference, or GPU compatibility.
 - No physical RX 6650 XT inference or benchmark is claimed.
 
 ## Next integration sequence
 
-1. Re-run the Windows desktop workflow after the light/system theme changes in PR #11.
-2. Validate native launch and local CLI discovery on a clean Windows 11 machine.
-3. Keep generation execution disabled until UI settings map to a reviewed ComfyUI API workflow.
-4. Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
+1. Validate interactive native launch and local CLI discovery on a clean Windows 11 machine.
+2. Keep generation execution disabled until UI settings map to a reviewed ComfyUI API workflow.
+3. Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
