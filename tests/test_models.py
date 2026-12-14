@@ -85,7 +85,6 @@ class ModelScannerTests(unittest.TestCase):
             result = ModelScanner({"checkpoints": root}).scan()
             self.assertEqual(result.models, ())
 
-
     def test_scans_large_directory_without_loading_model_contents(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "checkpoints"
@@ -129,6 +128,27 @@ class ModelScannerTests(unittest.TestCase):
             self.assertEqual(result.models[0].name, "sample-diffusion")
             self.assertTrue(result.models[0].readable)
 
+    def test_diffusers_bundle_rejects_external_marker_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            root = base / "models" / "diffusers"
+            bundle = root / "sample-diffusion"
+            bundle.mkdir(parents=True)
+            outside_marker = base / "external-model-index.json"
+            outside_marker.write_text("{}", encoding="utf-8")
+            marker = bundle / "model_index.json"
+            try:
+                marker.symlink_to(outside_marker)
+            except (OSError, NotImplementedError):
+                self.skipTest("File symlinks are unavailable on this platform")
+
+            result = ModelScanner({"diffusers": root}).scan()
+
+            self.assertEqual(len(result.models), 1)
+            model = result.models[0]
+            self.assertFalse(model.readable)
+            self.assertIn("outside", model.issue.lower())
+
     def test_scan_result_is_json_friendly(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "loras"
@@ -164,7 +184,6 @@ class ModelScannerTests(unittest.TestCase):
             self.skipTest("Windows drive-path semantics require Windows")
         scanner = ModelScanner({"checkpoints": r"C:\\AI\\ComfyUI\\models\\checkpoints"})
         self.assertIsNotNone(scanner)
-
 
     def test_malformed_weight_is_only_reported_as_readable_not_valid(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
