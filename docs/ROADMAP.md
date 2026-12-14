@@ -26,7 +26,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
 - [x] Refuse HTTP redirects for all runtime requests (PR #6 merged into main at 78314e1).
 - [x] Add GET and POST 307/308 redirect-target isolation regressions (PR #6, Windows CI run 49299856266; retained on PR #8 branch).
-- [ ] Re-run the complete Windows suite on the synchronized PR #8 head.
+- [x] Re-run the complete Windows suite on the synchronized PR #8 head (Windows CI run 49353851140; Python 3.11 and 3.12).
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
