@@ -1,85 +1,73 @@
 # Project Status
 
-> Last updated: 2026-12-14  
-> Status: ComfyUI runtime MVP and redirect blocking are on main; PR #8 carries runtime reliability safeguards; live ComfyUI and GPU validation remain pending.
+> Last updated: 2026-12-14
+> Status: Main contains the local ComfyUI runtime and redirect protections. Runtime reliability is proposed in PR #8; concurrent-generation follow-up is proposed in this stacked PR #13.
 
-## 1. Repository snapshot
+## Repository snapshot
 
 - Repository: NiclawYTB/Engine-ialocal
-- Visibility: Public
 - Default branch: main
-- Permanent contributor instructions: AGENTS.md
-- Project continuity and milestone plan: this file and docs/ROADMAP.md
+- Main HEAD: 78314e12876910e1f7f2a8e37731d409a476d496
+- Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
+- Contributor instructions: AGENTS.md
 
-The initial runtime implementation was merged through PR #2. Redirect hardening from PR #6 is now merged into main at 78314e1. PR #8 contains the redirect-blocking implementation and GET/POST regression tests alongside its timeout, prompt-ID, MIME, HTTP-error, cancellation, and atomic-save safeguards. The branch now includes current main (78314e1) through merge commit b34df81; the PR remains open and unmerged. The synchronized Windows CI run 49353851140 passed on Python 3.11 and 3.12. PR #13 is stacked on PR #8 for concurrent-generation isolation and bounded history waits.
+## Implemented on main
 
-## 2. Product target
+- Python package metadata and CLI entry point.
+- Dependency-free ComfyUI HTTP client for status, API workflow submission, history polling, and image retrieval.
+- Loopback-only ComfyUI URL policy.
+- HTTP redirects rejected for all runtime requests, including GET and POST workflow submission (PR #6).
+- Windows Python 3.11/3.12 unit-test workflow.
+- Setup, architecture, and GPU compatibility documentation.
 
-Build an open-source, local-first Windows 11 desktop application for AI image generation. The initial reference GPU is AMD Radeon RX 6650 XT with 8 GB VRAM.
+No GPU/backend combination is validated by the mainline runtime.
 
-The first user journey is intentionally narrow: start a local ComfyUI server, export a workflow in API format, submit it from LocalAI Engine, wait for completion, and save the generated image locally.
+## PR #8 — runtime reliability (feat/runtime-reliability)
 
-## 3. Implemented on main
+- Explicit ComfyUI interrupt request on CLI Ctrl+C; interrupt remains global, not prompt-specific.
+- Prompt-ID and positive finite timeout validation.
+- JSON response content-type and history/output metadata validation.
+- Image content-type checks and atomic output writes with fsync and cleanup.
+- Redirect blocking and GET/POST redirect-isolation tests retained from PR #6.
+- Branch synchronized with main. Windows CI run 49353851140 passed on Python 3.11 and 3.12 after synchronization.
+- The branch remains open and unmerged.
 
-- [x] Python package metadata and CLI entry point.
-- [x] Dependency-free ComfyUI HTTP client using Python standard library.
-- [x] Local runtime status check using ComfyUI system information.
-- [x] API-format workflow submission to ComfyUI.
-- [x] Polling of workflow history until success or failure.
-- [x] Retrieval of generated images through ComfyUI's view endpoint.
-- [x] Loopback-only URL policy.
-- [x] Unit tests for URL restrictions, submission, workflow errors, completion polling, and image saving.
-- [x] Windows GitHub Actions workflow for Python 3.11 and 3.12.
+## PR #13 — concurrent generation follow-up (this branch)
 
-## 4. Reliability improvements on feat/runtime-reliability (PR #8)
+- Retains PR #8 runtime validation and redirect protections.
+- Adds two simultaneous generate() calls on one client and verifies prompt IDs, output bytes, and destination paths remain isolated using a local threaded HTTP server.
+- Caps each history request timeout to the remaining generation wait budget. urllib socket timeout is not a strict wall-clock deadline for slow-drip responses.
+- Tests connection errors, HTTP 503, and no automatic retry of POST /prompt.
+- ComfyUI remains responsible for scheduling and VRAM contention; no bounded or VRAM-aware queue is implemented.
+- ComfyUI /interrupt is global and cannot guarantee cancellation of one selected generation among concurrent jobs.
+- This branch has been updated with the latest PR #8 code, including redirect blocking and bounded request timeouts. Post-sync Windows CI run 49355135368 passed on Python 3.11 and 3.12.
 
-- [x] Add an explicit ComfyUI interrupt request and send it on CLI Ctrl+C during generation.
-- [x] Validate prompt IDs before using them in history routes.
-- [x] Reject zero, negative, NaN, and infinite request/poll/wait timeouts.
-- [x] Save downloaded images through same-directory temporary files and atomic replacement.
-- [x] Add regression tests for cancellation requests, unsafe IDs, invalid timing values, Windows-style filenames, and failed atomic replacement cleanup.
-- [x] Validate JSON response content types and reject malformed history status/output metadata.
-- [x] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
+## Other open integration work
 
-Redirect blocking is inherited from PR #6 and regression-tested for GET plus POST 307/308. Windows GitHub Actions run 49300174483 passed the pre-synchronization reliability suite on Python 3.11 and 3.12. The two redirect regression tests initially failed in run 49326453001 on both versions because their Thread constructors passed the target callable positionally; commit cd498e6 corrected all three constructors. After synchronizing with main, Windows CI run 49353851140 passed on Python 3.11 and 3.12. PR #13 adds concurrent-generation and bounded-wait coverage on top of PR #8. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. Live-version compatibility remains unverified.
+- PR #9: Windows hardware inventory and DXGI VRAM lookup. Automated Python 3.11/3.12 CI passed; no physical RX 6650 XT DXGI or inference test.
+- PR #10: Tauri/React desktop foundation. Synchronized with main; desktop Windows workflow is being rerun.
+- PR #11: desktop workspace pages, stacked on PR #10; synchronized with the current PR #10 base, fresh CI pending.
+- PR #12: read-only local model discovery. Automated Python 3.11/3.12 CI passed.
+- PR #13 depends on PR #8 and must not be merged before its base.
 
-## 5. Not implemented or not validated yet
+## Not implemented or not validated
 
-- [ ] Successful live ComfyUI connection verified on a maintainer machine.
-- [ ] Successful end-to-end image generation verified on RX 6650 XT.
-- [ ] GPU/backend detection owned by LocalAI Engine.
-- [ ] Desktop application / user interface.
-- [ ] Runtime process installation and lifecycle management.
-- [ ] Model manager and model storage UX.
-- [ ] Persistent generation queue, history, and settings.
-- [ ] Benchmarking and performance monitoring.
-- [ ] Windows installer / packaged release.
-- [ ] Repository license selection.
+- Live ComfyUI connection and end-to-end generation on a maintainer Windows 11 machine.
+- Successful RX 6650 XT inference with any backend.
+- Desktop-triggered image generation.
+- VRAM-aware queue, per-generation cancellation, persistent history, or model installation.
+- Runtime process installation/lifecycle management.
+- Windows installer or packaged release.
+- Repository license selection.
 
-## 6. Architecture decisions
+## Validation facts
 
-- Python core with a small ComfyUI adapter for the first runtime proof of concept.
-- Python standard library only for the initial client; no extra HTTP dependency.
-- ComfyUI API-format workflow JSON is the initial generation contract.
-- The adapter only accepts loopback server URLs.
-- Desktop framework, database, process manager, and additional backend adapters remain deferred.
+- Main runtime baseline and PR #6 redirect tests passed Windows Python 3.11/3.12 CI.
+- PR #8 synchronized Windows CI run 49353851140 passed Python 3.11/3.12.
+- PR #13 pre-sync run 49320102965 passed 22 tests per Python version; post-sync run 49355135368 passed on Python 3.11 and 3.12.
+- No live ComfyUI, physical GPU, or RX 6650 XT inference validation is claimed.
 
-See docs/ARCHITECTURE.md and docs/adr/0001-comfyui-runtime.md.
+## Next integration sequence
 
-## 7. GPU compatibility
-
-No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm/HIP, and CPU inference must not be described as supported until tested. See docs/GPU_COMPATIBILITY.md for the required evidence.
-
-## 8. Validation performed
-
-- Mandatory repository instructions, status, roadmap, README, source, tests, branches, commits, pull requests #2/#6/#7, and recent GitHub Actions runs were inspected before implementation.
-- Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
-- Windows GitHub Actions run 49300174483 passed on Python 3.11 and 3.12 for the pre-synchronization reliability suite.
-- Windows GitHub Actions run 49353851140 passed on Python 3.11 and 3.12 after merge commit b34df81 synchronized the branch with current main.
-- PR #6's POST redirect regressions (307/308) passed on Windows in run 49299856266 on Python 3.11 and 3.12.
-- No live ComfyUI server was available for integration testing.
-- No RX 6650 XT generation or performance test has been performed.
-
-## 9. Next recommended task
-
-PR #8 is synchronized with current main and its Windows Python 3.11/3.12 suite passes. Next update dependent PR #13 to include the latest PR #8 head and rerun its tests. Finally run a live ComfyUI smoke test and one end-to-end image generation on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
+1. Keep PR #13 stacked until PR #8 is integrated by the maintainer.
+2. Validate two workflows and cancellation semantics against a live ComfyUI server before making claims about runtime concurrency.

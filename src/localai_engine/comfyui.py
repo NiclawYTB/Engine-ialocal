@@ -73,6 +73,7 @@ class ComfyUIClient:
         query: Mapping[str, str] | None = None,
         expect_json: bool = True,
         expected_content_type: str | None = None,
+        request_timeout: float | None = None,
     ) -> Any:
         url = f"{self.base_url}{path}"
         if query:
@@ -81,12 +82,14 @@ class ComfyUIClient:
         headers = {"Accept": "application/json" if expect_json else "image/*"}
         if body is not None:
             headers["Content-Type"] = "application/json"
+        effective_timeout = self.timeout if request_timeout is None else request_timeout
+        self._validate_positive_finite(effective_timeout, "request_timeout")
         request = Request(url, data=body, headers=headers, method=method)
         try:
             # urllib follows redirects by default. Explicitly disable that behavior:
             # even a loopback server must not be able to forward prompts/workflows.
             opener = build_opener(_NoRedirectHandler())
-            with opener.open(request, timeout=self.timeout) as response:
+            with opener.open(request, timeout=effective_timeout) as response:
                 content = response.read()
                 content_type = response.headers.get_content_type() if response.headers else ""
         except HTTPError as exc:
@@ -148,9 +151,21 @@ class ComfyUIClient:
         except ValueError as exc:
             raise ComfyUIError(f"ComfyUI returned an invalid prompt_id: {exc}") from exc
 
-    def get_history(self, prompt_id: str) -> dict[str, Any]:
+    def get_history(
+        self,
+        prompt_id: str,
+        *,
+        request_timeout: float | None = None,
+    ) -> dict[str, Any]:
         prompt_id = self._validate_prompt_id(prompt_id)
-        result = self._request("GET", f"/history/{prompt_id}")
+        if request_timeout is None:
+            result = self._request("GET", f"/history/{prompt_id}")
+        else:
+            result = self._request(
+                "GET",
+                f"/history/{prompt_id}",
+                request_timeout=request_timeout,
+            )
         if not isinstance(result, dict):
             raise ComfyUIError("Unexpected response from ComfyUI history.")
         return result
@@ -173,8 +188,17 @@ class ComfyUIClient:
         self._validate_positive_finite(poll_interval, "poll_interval")
         self._validate_positive_finite(timeout, "timeout")
         deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            history = self.get_history(prompt_id)
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            # Bound a single history request by the remaining wait budget.
+            # urllib's timeout is an inactivity timeout, not a strict wall-clock
+            # deadline if the server slowly trickles response data.
+            history = self.get_history(
+                prompt_id,
+                request_timeout=min(self.timeout, remaining),
+            )
             entry = history.get(prompt_id)
             if isinstance(entry, dict):
                 status = entry.get("status", {})

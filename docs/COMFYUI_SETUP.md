@@ -72,3 +72,11 @@ Important: ComfyUI's /interrupt endpoint stops the currently executing prompt gl
 ## Hardware validation
 
 The RX 6650 XT has not yet been validated by this repository's maintainers with a complete ComfyUI generation run. Record the exact Windows build, GPU driver, ComfyUI version, backend, model, image dimensions, settings, and result before marking any backend as supported.
+
+## Concurrent generation behavior
+
+Calls to generate() on one client keep their prompt IDs and output filenames isolated. ComfyUI remains responsible for scheduling and VRAM contention; LocalAI Engine does not yet provide a bounded or VRAM-aware queue.
+
+History polling caps each request timeout to the remaining generation wait budget. The urllib socket timeout is an inactivity timeout, not a strict wall-clock deadline if a server slowly trickles response data.
+
+Do not use the global /interrupt endpoint as if it cancelled one specific generation. With concurrent prompts it may interrupt a different active prompt.

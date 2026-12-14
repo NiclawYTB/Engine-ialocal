@@ -1,73 +1,61 @@
 # Roadmap
 
-A milestone is complete only when its acceptance criteria are met and the status document is updated. Planned code is not counted as shipped behavior.
+A milestone is complete only when its acceptance criteria are met and the status document is updated. Planned work is not counted as shipped behavior.
 
 ## M0 — MVP definition <done>
 
-- [x] Define the first user journey and Windows 11 target.
-- [x] Record the first runtime boundary in an architecture decision.
-- [x] Define local-only connection and model/data privacy expectations.
-
-**Exit criteria:** first workflow, architecture boundary, and privacy constraints documented.
+- [x] Define the first Windows 11 image-generation journey.
+- [x] Record the ComfyUI runtime boundary and local-only privacy expectations.
 
 ## M1 — ComfyUI runtime proof of concept <in progress>
 
-- [x] Implement a dependency-free local ComfyUI HTTP client.
-- [x] Add CLI commands for runtime status and API-format workflow execution.
-- [x] Add history polling and image output retrieval.
-- [x] Document Windows setup and API workflow export.
-- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 on the original runtime baseline.
-- [x] Add explicit ComfyUI interruption on CLI Ctrl+C (ComfyUI's interrupt is global, not prompt-specific).
-- [x] Validate prompt IDs before building history routes.
-- [x] Reject non-finite and non-positive timeout/poll values.
-- [x] Validate JSON content types and history/output response structures.
-- [x] Validate image response content types before saving.
-- [x] Write downloaded image files atomically, flush them to disk, and clean up after failed writes.
-- [x] Pass the expanded reliability follow-up tests on Windows CI (Python 3.11 and 3.12, run 49300174483).
-- [x] Refuse HTTP redirects for all runtime requests (PR #6 merged into main at 78314e1).
-- [x] Add GET and POST 307/308 redirect-target isolation regressions (PR #6, Windows CI run 49299856266; retained on PR #8 branch).
-- [x] Re-run the complete Windows suite on the synchronized PR #8 head (Windows CI run 49353851140; Python 3.11 and 3.12).
-- [ ] Verify a live ComfyUI connection on Windows 11.
-- [ ] Generate and save one image on a documented test machine.
+- [x] Dependency-free local ComfyUI HTTP client and CLI.
+- [x] API-format workflow submission, history polling, and image retrieval.
+- [x] Loopback-only runtime URL policy.
+- [x] Refuse HTTP redirects for runtime requests.
+- [x] GET and POST redirect-target isolation regressions (PR #6, merged in main).
+- [x] Windows Python 3.11/3.12 CI for the main runtime baseline.
+- [ ] Integrate PR #8 reliability safeguards after QA/maintainer approval.
+- [ ] Integrate PR #13 concurrency and bounded history-request timeout coverage after PR #8 (post-sync Windows CI passed in run 49355135368).
+- [ ] Verify a live ComfyUI connection and one end-to-end image generation on a documented Windows 11 machine.
 
-**Exit criteria:** one end-to-end local image generation flow works on a documented machine with predictable transport and response handling.
+**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
 
 ## M2 — Hardware and backend capability layer
 
-- [ ] Detect GPU and available memory.
-- [ ] Represent backend availability and validation status separately.
-- [ ] Handle missing dependencies and out-of-memory errors clearly.
-- [ ] Validate the reference RX 6650 XT with a repeatable workflow.
+- [ ] Integrate PR #9 hardware inventory after QA review.
+- [ ] Verify DXGI and PCI adapter mapping on physical Windows hardware.
+- [ ] Validate the reference RX 6650 XT with a repeatable inference workflow.
+- [ ] Keep detected hardware, backend prerequisites, runtime initialization, and validated inference distinct.
 
 **Exit criteria:** users can see what is supported and why, without misleading compatibility claims.
 
 ## M3 — Windows desktop foundation
 
-- [ ] Select the desktop framework after the runtime proof of concept.
-- [ ] Create the desktop shell and app settings.
-- [ ] Connect UI to the local runtime layer.
-- [ ] Add clear startup, connection, and runtime error states.
+- [ ] Integrate PR #10 foundation after complete Windows desktop CI.
+- [ ] Integrate PR #11 workspace pages after PR #10 and its own CI are validated.
+- [ ] Verify native launch and clean-machine runtime discovery on Windows 11.
 
-**Exit criteria:** app can start, connect to the local runtime, and guide the user through setup.
+**Exit criteria:** the desktop can start and connect to local ComfyUI without claiming unimplemented generation features.
 
 ## M4 — Image-generation workflow
 
-- [ ] Prompt and generation settings.
-- [ ] Queue, progress, and cancellation.
+- [ ] Connect reviewed UI settings to a validated ComfyUI API workflow.
+- [ ] Add a bounded queue and explicit progress/cancellation semantics.
 - [ ] Save outputs and generation metadata.
 - [ ] Browse and reproduce previous generations.
 
-**Exit criteria:** reliable core image-generation workflow.
+**Exit criteria:** reliable desktop image generation.
 
 ## M5 — Reliability and release
 
-- [ ] Automated tests and CI.
-- [ ] Diagnostics and repeatable benchmarks.
-- [ ] Windows packaging and clean-machine validation.
+- [ ] Repeatable diagnostics and benchmarks.
+- [ ] Windows installer/portable package and clean-machine validation.
 - [ ] User and contributor documentation.
+- [ ] Select and add a repository license.
 
-**Exit criteria:** reproducible build and documented installation on Windows 11.
+**Exit criteria:** reproducible Windows 11 installation with documented runtime requirements.
 
 ## Later
 
-Model catalog improvements, optional upscaling, advanced performance tuning, and optional LLM/token features after the image MVP is stable.
+Model downloads, optional upscaling, advanced performance tuning, and optional LLM/token features remain deferred until the image-generation MVP is reliable.
