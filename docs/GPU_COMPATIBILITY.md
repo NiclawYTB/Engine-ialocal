@@ -6,16 +6,24 @@ No GPU/backend combination is validated by this repository. Hardware enumeration
 
 The target machine is Windows 11 64-bit with an AMD Radeon RX 6650 XT (RDNA2, 8 GB dedicated VRAM). The detector reads the display-adapter name, PCI vendor/device IDs, Windows driver version, CPU/core counts, OS build, and total/available system RAM when Windows CIM provides them.
 
-Dedicated VRAM capacity is queried through DXGI \`IDXGIAdapter1.GetDesc1\` and matched to the Windows display adapter by exact PCI vendor and device IDs. If DXGI is unavailable or no exact match exists, capacity remains null. The legacy \`Win32_VideoController.AdapterRAM\` field is ignored because it can be truncated on modern GPUs. The RX 6650 XT's 8 GB is a reference specification, not proof that the current machine returned that value. Current VRAM usage is not yet collected.
+Dedicated VRAM capacity is queried through DXGI `IDXGIAdapter1.GetDesc1` and matched to the Windows display adapter by exact PCI vendor and device IDs. Multiple DXGI entries with the same PCI IDs are accepted only when they report one consistent positive capacity; conflicting capacities are treated as ambiguous and remain null. If DXGI is unavailable or no exact match exists, capacity remains null. The legacy `Win32_VideoController.AdapterRAM` field is ignored because it can be truncated on modern GPUs. The RX 6650 XT's 8 GB is a reference specification, not proof that the current machine returned that value. Current VRAM usage is not yet collected.
 
 ## Backend inventory semantics
 
-The hardware report includes candidate backend observations for DirectML, Vulkan, ROCm/HIP, and CPU. These are deliberately conservative:
+The hardware report includes candidate backend observations for DirectML, Vulkan, ROCm/HIP, and CPU. The JSON fields intentionally keep these states separate:
 
-- \`detected_unvalidated\`: a relevant Python package or runtime loader was found; no device initialization or inference was attempted.
-- \`torch_present_hip_unconfirmed\`: PyTorch exists in the inspected Python environment, but an AMD HIP runtime was not found. This is not ROCm detection.
-- \`package_missing\`, \`not_detected\`, or \`framework_missing\`: the queried prerequisite was not found.
-- \`inference_validated\` remains false for every backend. A successful ComfyUI model load and image generation are required before changing that state.
+- `detection_status`: package/loader observation only (for example `detected_unvalidated` or `not_detected`).
+- `availability_status`: `prerequisites_detected` or `prerequisites_missing`; this is not proof that the backend can initialize or execute.
+- `experimental`: true for unvalidated backend candidates.
+- `runtime_initialized`: always false in this inventory-only probe; no backend is initialized.
+- `inference_validated`: always false until a repeatable model load and image generation are completed.
+
+These are deliberately conservative:
+
+- `detected_unvalidated`: a relevant Python package or runtime loader was found; no device initialization or inference was attempted.
+- `torch_present_hip_unconfirmed`: PyTorch exists in the inspected Python environment, but an AMD HIP runtime was not found. This is not ROCm detection.
+- `package_missing`, `not_detected`, or `framework_missing`: the queried prerequisite was not found.
+- `runtime_initialized` and `inference_validated` remain false for every backend. A successful ComfyUI model load and image generation are required before changing the validation state.
 
 This checks the Python environment running LocalAI Engine. ComfyUI may use a separate virtual environment; in that case, its environment must be inspected separately. The application must prefer the backend actually reported by the running ComfyUI process over assumptions from the LocalAI Engine environment.
 
