@@ -56,7 +56,7 @@ Important: ComfyUI's /interrupt endpoint stops the currently executing prompt gl
 
 ## Reliability behavior
 
-- Runtime requests have a finite, positive timeout. During history polling, each request is capped by the remaining generation wait budget; a slow in-flight request therefore cannot consume the full independent HTTP timeout.
+- Runtime requests have a finite, positive timeout. During history polling, each request's socket timeout is capped by the remaining generation wait budget. This is not a strict wall-clock guarantee if a server slowly trickles response data.
 - Prompt IDs are validated before they are inserted into history URLs.
 - Concurrent calls to `generate()` on one client instance are supported: each tracks its own ComfyUI prompt ID and saves files under that ID. ComfyUI controls actual scheduling and VRAM contention; LocalAI Engine does not yet provide a bounded queue or concurrency limit.
 - Transport failures and HTTP errors are surfaced without automatic retries. In particular, workflow submission is not retried after a timeout because the server may have accepted the prompt even if the response was lost.

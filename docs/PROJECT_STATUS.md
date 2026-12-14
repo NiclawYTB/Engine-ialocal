@@ -47,7 +47,7 @@ These changes are committed on the reliability branch. Windows GitHub Actions ru
 ## 5. Additional runtime concurrency and transport validation (feat/comfyui-concurrent-generations)
 
 - [x] Exercise two simultaneous `generate()` calls against one local HTTP test server and verify prompt/image isolation.
-- [x] Bound each history request timeout by the remaining overall generation wait budget.
+- [x] Cap each history request's socket timeout by the remaining generation wait budget (urllib's timeout is not a strict wall-clock deadline for slow-drip responses).
 - [x] Add regression coverage for connection failures, HTTP 503 responses, and no automatic workflow-submission retry.
 - [x] Document that ComfyUI schedules concurrent prompts and that LocalAI Engine does not yet impose a queue or VRAM-aware concurrency limit.
 - [x] Document that ComfyUI's global interrupt endpoint is unsafe for per-generation cancellation when multiple prompts are active.

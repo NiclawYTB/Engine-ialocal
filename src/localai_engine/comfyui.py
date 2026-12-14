@@ -178,8 +178,9 @@ class ComfyUIClient:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
-            # Bound each in-flight history request by the remaining generation
-            # budget so a slow server cannot overrun the caller's wait timeout.
+            # Cap the socket timeout for this history request to the remaining
+            # wait budget. urllib's timeout is an inactivity timeout, not a
+            # strict wall-clock deadline if a server slowly trickles response data.
             history = self.get_history(
                 prompt_id,
                 request_timeout=min(self.timeout, remaining),
