@@ -40,7 +40,7 @@ A milestone is complete only when its acceptance criteria are met. Planned work 
 - [x] Restore saved generation settings defensively and cover malformed persisted values with tests.
 - [x] Implement dark/light appearance and live system theme following, with unit coverage for preference resolution.
 - [x] Reconcile stacked PR #11 with the synchronized PR #10 base.
-- [ ] Re-run the complete Windows desktop workflow after the light/system theme implementation (the preceding corrected-head run 49378226208 passed).
+- [x] Pass the complete Windows desktop workflow after the light/system theme implementation (run 49413443587; frontend, TypeScript/Vite, Rust check/tests, Windows EXE build, verification, and artifact upload all passed).
 - [ ] Verify interactive native launch and local CLI discovery on a clean Windows 11 machine.
 - [x] Keep generation execution unavailable until UI settings map to a reviewed ComfyUI API workflow.
 - [ ] Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
