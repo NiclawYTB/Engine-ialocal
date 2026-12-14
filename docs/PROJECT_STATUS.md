@@ -51,7 +51,7 @@ These changes are committed on the reliability branch. Windows GitHub Actions ru
 - [x] Document that ComfyUI schedules concurrent prompts and that LocalAI Engine does not yet impose a queue or VRAM-aware concurrency limit.
 - [x] Document that ComfyUI's global interrupt endpoint is unsafe for per-generation cancellation when multiple prompts are active.
 
-This follow-up is based on `feat/runtime-reliability` and is intentionally proposed as a child PR until that prerequisite is merged. Automated concurrency tests use a local HTTP test server, not a live ComfyUI instance.
+This follow-up is based on `feat/runtime-reliability` and is intentionally proposed as a child PR until that prerequisite is merged. Automated concurrency tests use a local HTTP test server, not a live ComfyUI instance. Windows GitHub Actions run 49319212086 passed all 22 unit tests on both Python 3.11 and 3.12.
 
 ## 6. Not implemented or not validated yet
 
