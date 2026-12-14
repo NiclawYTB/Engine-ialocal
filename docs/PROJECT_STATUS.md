@@ -30,7 +30,7 @@ Redirect hardening was merged through PR #6 at main commit 78314e1. It prevents 
 - JSON, history status, output metadata, and image content-type validation.
 - Atomic image output writes and cleanup on failure.
 - Regression tests for cancellation, malformed responses, and file handling.
-- Branch now includes main through merge commit b34df81. Follow-up Windows CI is running after synchronization.
+- Branch includes current main through merge commit b34df81. Synchronized Windows CI run 49354130981 passed on Python 3.11 and 3.12.
 
 ### PR #9 — hardware inventory (feat/hardware-detection)
 - Windows GPU inventory and DXGI dedicated VRAM lookup by PCI IDs.
@@ -42,11 +42,11 @@ Redirect hardening was merged through PR #6 at main commit 78314e1. It prevents 
 - Tauri 2 host and React/TypeScript/Vite/Tailwind dashboard.
 - Narrow check_runtime IPC command invokes the existing CLI without a shell.
 - Loopback URL validation in frontend and native host.
-- Windows desktop workflow includes frontend tests, TypeScript/Vite build, Rust checks, and no-bundle executable build.
-- Branch synchronized with main at merge commit 07aa842. CI after synchronization is pending.
+- Windows desktop workflow includes frontend tests, TypeScript/Vite build, `cargo check`, `cargo test`, no-bundle executable build, executable verification, and artifact upload.
+- Branch is synchronized with main at current main HEAD 78314e1. The expanded workflow including native Rust unit tests is pending a fresh run.
 
 ### PR #11 — desktop workspace pages
-- Stacked on PR #10. Must be updated to the latest PR #10 head before integration.
+- Stacked on PR #10 and synchronized with its latest head before this update; frontend tests and type-check passed in the current Desktop workflow, while native executable build remains pending.
 - UI pages and generation settings are not connected to image execution.
 
 ### PR #12 — model discovery
@@ -55,7 +55,7 @@ Redirect hardening was merged through PR #6 at main commit 78314e1. It prevents 
 - No model downloads, imports, deletion, or inference are implemented.
 
 ### PR #13 — concurrent generations
-- Stacked on PR #8. Must be updated to the latest PR #8 head before integration.
+- Stacked on PR #8 and synchronized with its latest head; post-sync Windows CI run 49355135368 passed on Python 3.11 and 3.12.
 - Concurrency tests use a local HTTP server; ComfyUI controls actual scheduling and VRAM contention.
 
 ## Not implemented or not validated
@@ -72,12 +72,12 @@ Redirect hardening was merged through PR #6 at main commit 78314e1. It prevents 
 
 - Main runtime baseline has passed Windows Python 3.11/3.12 CI.
 - PR #9 and PR #12 have passed their reported Windows Python 3.11/3.12 test runs.
-- PR #10's previous Windows CI passed; synchronization commit 07aa842 requires a fresh run.
+- PR #10's earlier Desktop workflow passed; the expanded workflow now also runs Rust unit tests and requires fresh validation.
 - No physical GPU test or live ComfyUI generation is claimed.
 
 ## Next integration sequence
 
-1. Complete PR #8 Windows CI on its synchronized head, then update stacked PR #13.
-2. Complete PR #10 Windows desktop CI on its synchronized head, then update stacked PR #11.
+1. Keep PR #13 stacked until PR #8 is accepted; its post-sync Python CI is green.
+2. Complete PR #10's expanded Windows workflow (including `cargo test`), then sync PR #11 to that latest head and rerun Desktop CI.
 3. Re-review independent PRs #9 and #12, then let the maintainer/QA decide integration order.
 4. Validate live ComfyUI and a real target-GPU generation before claiming backend support.
