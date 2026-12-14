@@ -37,7 +37,7 @@ These code paths are not proof of successful generation on the target GPU.
 - ModelScanResult.to_dict() provides a JSON-serializable read-only snapshot for Desktop IPC.
 - Path checks report missing directories, empty/unreadable files, outside-root file symlinks, outside-root Diffusers marker symlinks, and traversal errors.
 - No downloads, imports, deserialization, execution, moves, renames, or deletion are implemented.
-- GitHub Actions run 49354948756 passed all repository tests on Windows with Python 3.11 and 3.12 on the previous PR #12 head. The external Diffusers marker symlink regression fix is now pushed and requires a fresh CI run.
+- Windows Actions runs 49355481643 (push) and 49355500283 (pull request) passed all 25 repository tests on Python 3.11 and 3.12 after the external Diffusers marker symlink regression fix.
 
 A basic read check does not validate file format, model integrity, architecture, or compatibility.
 
@@ -70,7 +70,6 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 ## 8. Validation and next task
 
-- Windows GitHub Actions run 49354948756 passed the pre-fix model-discovery tests on Python 3.11 and 3.12.
-- A regression test now covers an external symlink used as a Diffusers model_index.json marker; CI for the new head is pending.
+- Windows GitHub Actions run 49355481643 passed all 25 tests on Python 3.11 and 3.12 after adding external Diffusers marker symlink coverage.
 - No live ComfyUI server or RX 6650 XT inference test was available.
-- Next: finish PR #12's security review, then validate live ComfyUI generation on a documented Windows 11 machine.
+- Next: integrate the read-only inventory with Desktop after PRs #10 and #11 pass their Windows desktop checks; then validate live ComfyUI generation on a documented Windows 11 machine.

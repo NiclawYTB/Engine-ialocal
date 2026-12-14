@@ -65,7 +65,7 @@ PR #9 proposes hardware inventory and AMD backend prerequisite reporting. Its CI
 - [x] Discover existing ComfyUI installations using bounded, non-executing local search.
 - [x] Expose a JSON-serializable inventory for Desktop IPC.
 - [x] Add Windows tests for large directories, malformed/unreadable files, symlinks, Diffusers, discovery, and Windows paths.
-- [ ] Complete Windows CI for the latest external-marker-symlink regression fix.
+- [x] Pass Windows CI after external-marker-symlink hardening (run 49355481643; 25 tests on Python 3.11 and 3.12).
 - [ ] Integrate discovery with persisted settings and Desktop UI.
 - [ ] Add deeper metadata/integrity inspection without loading untrusted weights.
 
