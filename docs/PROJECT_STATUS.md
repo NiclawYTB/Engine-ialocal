@@ -11,7 +11,7 @@
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
-The initial runtime implementation was merged through PR #2. Redirect hardening from PR #6 is now merged into main at 78314e1. PR #8 is synchronized with that change while retaining timeout, prompt-ID, MIME, HTTP-error, cancellation, and atomic-save safeguards. PR #13 is stacked on PR #8 for concurrent-generation isolation and bounded history waits.
+The initial runtime implementation was merged through PR #2. Redirect hardening from PR #6 is now merged into main at 78314e1. PR #8 now contains the redirect-blocking implementation and GET/POST regression tests alongside its timeout, prompt-ID, MIME, HTTP-error, cancellation, and atomic-save safeguards. Its Git ancestry still reports one commit behind main, and GitHub currently marks the PR as not mergeable; a true branch update/rebase and fresh CI run remain outstanding. PR #13 is stacked on PR #8 for concurrent-generation isolation and bounded history waits.
 
 ## 2. Product target
 
@@ -81,4 +81,4 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 
 ## 9. Next recommended task
 
-Complete Windows CI for synchronized PR #8, then retarget/rebase dependent PR #13 after PR #8 is integrated. Finally run a live ComfyUI smoke test and one end-to-end image generation on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
+First complete the PR #8 branch update/rebase and fresh Windows CI, then retarget/rebase dependent PR #13 after PR #8 is integrated. Finally run a live ComfyUI smoke test and one end-to-end image generation on a documented Windows 11 machine. Record the exact GPU, driver, runtime, model, settings, and output before changing the compatibility matrix.
