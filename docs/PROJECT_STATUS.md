@@ -42,7 +42,7 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [ ] Validate JSON response content types and reject malformed history status/output metadata.
 - [ ] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
 
-These changes are present only on the open PR #8 branch and are not implemented on main. Earlier run 49300174483 passed before synchronization. The subsequent run 49326453001 failed because two redirect tests passed the Thread target as a positional argument; the branch has since been corrected and synchronized, and fresh Windows CI runs 49353804737 and 49353818747 are in progress. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
+These changes are present only on the open PR #8 branch and are not implemented on main. Earlier run 49300174483 passed before synchronization. The subsequent run 49326453001 failed because two redirect tests passed the Thread target as a positional argument; the branch was corrected in commit cd498e6 and synchronized with main through merge commit b34df81. Windows CI run 49353851140 then passed on Python 3.11 and 3.12. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
 
 ## 5. Proposed hardware inventory and backend discovery (feat/hardware-detection, PR #9)
 
