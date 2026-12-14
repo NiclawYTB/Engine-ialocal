@@ -9,58 +9,43 @@ A milestone is complete only when its acceptance criteria are met and the status
 
 ## M1 — ComfyUI runtime proof of concept <in progress>
 
-- [x] Dependency-free local ComfyUI HTTP client and CLI.
-- [x] API-format workflow submission, history polling, and image retrieval.
-- [x] Loopback-only runtime URL policy.
-- [x] Refuse HTTP redirects for runtime requests.
-- [x] Regression tests proving GET and POST redirect targets are not contacted (PR #6, merged in main).
-- [x] Windows Python 3.11/3.12 CI for the main runtime baseline.
-- [ ] Integrate PR #8 reliability safeguards after synchronized Windows CI is green.
-- [ ] Integrate PR #13 concurrency coverage after PR #8.
-- [ ] Verify a live ComfyUI connection and one end-to-end image generation on a documented Windows 11 machine.
-
-**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
+- [x] Local ComfyUI HTTP client and CLI.
+- [x] API workflow submission, history polling, and image retrieval.
+- [x] Loopback-only URLs and HTTP redirect refusal.
+- [ ] Integrate PR #8 reliability and PR #13 concurrency after QA/maintainer approval.
+- [ ] Validate live ComfyUI generation on Windows 11.
 
 ## M2 — Hardware and backend capability layer
 
-- [ ] Integrate PR #9 hardware inventory after QA review.
-- [ ] Verify DXGI and PCI adapter mapping on physical Windows hardware.
-- [ ] Validate the reference RX 6650 XT with a repeatable inference workflow.
-- [ ] Keep detected hardware, backend prerequisites, runtime initialization, and validated inference distinct.
-
-**Exit criteria:** users can see what is supported and why, without misleading compatibility claims.
+- [ ] Integrate PR #9 after QA review.
+- [ ] Validate DXGI/PCI mapping on physical Windows hardware.
+- [ ] Validate RX 6650 XT inference with a repeatable workflow.
 
 ## M3 — Windows desktop foundation <in progress>
 
-- [x] PR #10 proposes a Tauri 2 host and React/TypeScript/Vite/Tailwind dashboard.
-- [x] Add a loopback-only ComfyUI connection check through the installed Python CLI.
-- [x] Expose only a narrow native IPC command; no arbitrary shell bridge.
-- [x] PR #11 adds workspace navigation and a validated, locally persisted generation settings form.
-- [x] Keep generation execution disabled until a reviewed workflow mapping exists.
-- [ ] Pass the synchronized PR #10 Windows frontend, TypeScript, Rust, and executable-build workflow.
-- [ ] Pass PR #11 Windows CI on top of the latest PR #10 base.
-- [ ] Verify a development desktop launch and clean-machine runtime discovery on Windows 11.
-
-**Exit criteria:** the desktop can start, connect to the local runtime, and guide setup.
+- [x] PR #10 Tauri/React foundation and local runtime status IPC.
+- [x] PR #10 complete Windows CI, including successful no-bundle executable build and artifact upload (run 49354186043).
+- [x] PR #11 workspace navigation and generation settings form.
+- [x] PR #11 frontend tests, TypeScript/Vite build, and cargo check passed (run 49354579552).
+- [ ] Complete PR #11 Tauri executable build and artifact verification.
+- [ ] Verify native launch and clean-machine runtime discovery on Windows 11.
 
 ## M4 — Image-generation workflow
 
-- [ ] Connect reviewed UI settings to a validated ComfyUI API workflow.
-- [ ] Add queue, progress, and cancellation semantics.
-- [ ] Save outputs and generation metadata.
+- [ ] Define and review a supported ComfyUI API workflow contract.
+- [ ] Connect validated generation settings to workflow input nodes.
+- [ ] Submit workflows through a narrowly scoped local native operation.
+- [ ] Add progress, queue, cancellation, and persistent output metadata.
 - [ ] Browse and reproduce previous generations.
 
-**Exit criteria:** reliable desktop image generation.
+## M5 — Models, history, and release
 
-## M5 — Reliability and release
-
-- [ ] Repeatable diagnostics and benchmarks.
-- [ ] Windows installer/portable package and clean-machine validation.
-- [ ] User and contributor documentation.
-- [ ] Select and add a repository license.
-
-**Exit criteria:** reproducible Windows 11 installation with documented runtime requirements.
+- [ ] Integrate read-only local model discovery and later safe import controls.
+- [ ] Persist model metadata, settings, generation history, and output references.
+- [ ] Add monitoring only when real telemetry sources are available.
+- [ ] Add repeatable diagnostics and benchmarks.
+- [ ] Package and validate a Windows installer on a clean machine.
 
 ## Later
 
-Model downloads, optional upscaling, advanced performance tuning, and optional LLM/token features remain deferred until the image-generation MVP is reliable.
+Optional upscaling and LLM/token features after the image-generation MVP is reliable.
