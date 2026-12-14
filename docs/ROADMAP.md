@@ -31,7 +31,7 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Tauri 2 host and React/TypeScript/Vite/Tailwind dashboard proposed in PR #10.
 - [x] Loopback-only ComfyUI status check through the existing CLI.
 - [x] Narrow native IPC command; no arbitrary shell bridge.
-- [x] Pass full synchronized PR #10 Windows workflow: frontend tests, TypeScript/Vite build, cargo check, Tauri executable build, executable verification, and artifact upload (run 49354186043).
+- [x] [x] Pass synchronized PR #10 Windows frontend, TypeScript/Vite, cargo check, executable build, executable verification, and artifact upload (run 49354186043; before adding cargo test).\n- [ ] Pass expanded PR #10 workflow including cargo test (run 49355909738 in progress).
 - [x] PR #11 workspace navigation and locally persisted, validated generation settings.
 - [ ] Pass the complete PR #11 Windows executable build (run 49354579552; frontend, TypeScript/Vite, and cargo check passed; executable build still running).
 - [ ] Verify native launch and clean-machine runtime discovery on Windows 11.
