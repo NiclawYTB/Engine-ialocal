@@ -1,7 +1,7 @@
 # Project Status
 
 > Last updated: 2026-12-14  
-> Status: Initial Python runtime adapter implemented; live ComfyUI and GPU validation pending.
+> Status: Initial Python runtime adapter implemented; automated tests pass; live ComfyUI and GPU validation pending.
 
 ## 1. Repository snapshot
 
@@ -29,8 +29,8 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Retrieval of generated images through ComfyUI's view endpoint.
 - [x] Loopback-only URL policy to avoid sending local workflows to remote hosts.
 - [x] Unit tests covering URL restrictions, submission, workflow errors, completion polling, and image saving.
+- [x] Windows GitHub Actions workflow for Python 3.11 and 3.12.
 - [x] Setup guide, architecture overview, runtime decision record, and GPU compatibility matrix.
-- [x] Windows GitHub Actions workflow for unit tests.
 
 These are implemented code paths and documentation, not proof of a successful generation on the target GPU.
 
@@ -64,11 +64,10 @@ No GPU/backend combination is validated yet. RX 6650 XT / DirectML, Vulkan, ROCm
 ## 7. Validation performed
 
 - Repository instructions, status, roadmap, README, source tree, branches, commits, pull requests, and issues were inspected before implementation.
-- Unit tests have been authored but were not executed in this remote editing session.
+- GitHub Actions run 49295222776 completed successfully on Windows for Python 3.11 and Python 3.12; package installation and all unit tests passed in both jobs.
 - No live ComfyUI server was available for integration testing.
 - No RX 6650 XT generation or performance test has been performed.
-- GitHub Actions CI is configured to execute the unit test suite on Windows runners.
 
 ## 8. Next recommended task
 
-Run the new unit-test workflow, then install ComfyUI on a Windows 11 machine and validate the CLI against a minimal API-format workflow. Record the exact GPU, driver, ComfyUI version, backend, model, image settings, and output before updating the compatibility matrix.
+Install and start ComfyUI on a Windows 11 machine and validate the CLI against a minimal API-format workflow. Record the exact GPU, driver, ComfyUI version, backend, model, image settings, and output before updating the compatibility matrix.
