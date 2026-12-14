@@ -1,13 +1,13 @@
 # Project Status
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-15
 > Status: The ComfyUI runtime reliability and concurrent-request safeguards and the refreshed project README are merged into main. Hardware inventory, desktop UI, and model discovery remain in open pull requests.
 
 ## Repository snapshot
 
 - Repository: NiclawYTB/Engine-ialocal
 - Default branch: main
-- Main HEAD at this update: e7ec5fba14d12afe177690da6143b34fd854a5ff
+- Main HEAD at this update: 54e61762aa821d9e112c143494c7d9a4d0b44c47
 - Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
 - Contributor instructions: AGENTS.md
 
@@ -33,6 +33,8 @@
 - **PR #10 — Tauri 2 + React desktop foundation:** adds the native host, frontend foundation, loopback validation, and Windows desktop workflow. Latest observed Windows desktop and Python workflows passed (runs 49357832587 and 49357832543). The branch currently has merge conflicts with updated main. Native interactive launch and clean-machine validation remain outstanding.
 - **PR #11 — desktop workspace pages:** adds the generation settings workspace and navigation; generation execution remains deliberately disabled. It is stacked on PR #10 and its latest observed desktop workflow passed (run 49357917244). Keep it dependent on #10 until that foundation is integrated and the stack is revalidated against main.
 - **PR #12 — read-only local model discovery:** scans local ComfyUI model folders without importing, executing, downloading, moving, or deleting model files. Windows CI passed (run 49355940918; 25 tests per Python version). The branch currently has merge conflicts with updated main.
+
+- **PR #18 — ComfyUI HTTP response hardening and guarded cancellation:** adds configurable JSON/image response limits, image signature checks, actionable request logging, JSON serialization error handling, and a guard against global interruption when multiple generations are active on the same client. Windows Python 3.11/3.12 CI is pending; no live ComfyUI or GPU inference is claimed.
 
 ## Not implemented or not validated
 
