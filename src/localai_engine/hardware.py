@@ -37,6 +37,9 @@ class BackendInfo:
     detection_status: str
     python_package_detected: bool
     runtime_library_detected: bool | None
+    availability_status: str = "not_probed"
+    experimental: bool = True
+    runtime_initialized: bool = False
     inference_validated: bool = False
     note: str = ""
 
@@ -118,27 +121,35 @@ def detect_backend_candidates() -> tuple[BackendInfo, ...]:
             detection_status=status(directml, None),
             python_package_detected=directml,
             runtime_library_detected=None,
-            note="torch-directml package presence only; device initialization and inference are not tested.",
+            availability_status="prerequisites_detected" if directml else "prerequisites_missing",
+            experimental=True,
+            note="Candidate only: torch-directml package presence is not runtime availability; device initialization and inference are not tested.",
         ),
         BackendInfo(
             name="vulkan",
             detection_status=status(vulkan_binding, vulkan_loader),
             python_package_detected=vulkan_binding,
             runtime_library_detected=vulkan_loader,
-            note="Python binding and loader presence do not prove a usable compute device or ComfyUI integration.",
+            availability_status="prerequisites_detected" if (vulkan_binding or vulkan_loader) else "prerequisites_missing",
+            experimental=True,
+            note="Experimental candidate only: Python binding and loader presence do not prove a usable compute device or ComfyUI integration.",
         ),
         BackendInfo(
             name="rocm_hip",
             detection_status=hip_status,
             python_package_detected=torch,
             runtime_library_detected=hip_runtime,
-            note="PyTorch package and HIP runtime library are only prerequisites; inspect torch.version.hip in the actual ComfyUI environment and run inference tests.",
+            availability_status="prerequisites_detected" if hip_runtime else "prerequisites_missing",
+            experimental=True,
+            note="Experimental candidate only: PyTorch package and HIP runtime library are prerequisites; inspect torch.version.hip in the actual ComfyUI environment and run inference tests.",
         ),
         BackendInfo(
             name="cpu",
             detection_status="framework_detected_unvalidated" if torch else "framework_missing",
             python_package_detected=torch,
             runtime_library_detected=None,
+            availability_status="prerequisites_detected" if torch else "prerequisites_missing",
+            experimental=True,
             note="PyTorch package presence does not prove that the ComfyUI environment can load a model or generate an image on CPU.",
         ),
     )
@@ -228,15 +239,25 @@ def _match_dxgi_memory(pnp_id: str | None, adapters: list[dict[str, Any]]) -> tu
     device = re.search(r"DEV_([0-9A-Fa-f]{4})", pnp_id or "")
     if not vendor or not device:
         return None, None, None
-    for adapter in adapters:
-        if (
-            str(adapter.get("vendor_id", "")).upper() == vendor.group(1).upper()
-            and str(adapter.get("device_id", "")).upper() == device.group(1).upper()
-        ):
-            memory = _positive_int(adapter.get("dedicated_memory_bytes"))
-            if memory is not None:
-                return memory, "DXGI_IDXGIAdapter1.GetDesc1", str(adapter.get("name") or "") or None
-    return None, None, None
+    matches = [
+        adapter
+        for adapter in adapters
+        if str(adapter.get("vendor_id", "")).upper() == vendor.group(1).upper()
+        and str(adapter.get("device_id", "")).upper() == device.group(1).upper()
+    ]
+    capacities = {
+        memory
+        for adapter in matches
+        if (memory := _positive_int(adapter.get("dedicated_memory_bytes"))) is not None
+    }
+    # Identical PCI IDs can occur more than once (for example, two identical
+    # cards). A single consistent capacity is safe; conflicting values are not.
+    if len(capacities) != 1:
+        return None, None, None
+    memory = capacities.pop()
+    names = {str(item.get("name") or "") for item in matches if item.get("name")}
+    name = next(iter(names)) if len(names) == 1 else None
+    return memory, "DXGI_IDXGIAdapter1.GetDesc1", name or None
 
 
 _POWERSHELL_SCRIPT = r'''
@@ -326,7 +347,7 @@ def detect_hardware(*, timeout: float = 12.0) -> HardwareInfo:
 
     try:
         dxgi_adapters = _query_dxgi_adapters()
-    except (OSError, AttributeError, ctypes.ArgumentError) as exc:
+    except (OSError, AttributeError, ctypes.ArgumentError, ValueError, TypeError) as exc:
         dxgi_adapters = []
         diagnostics.append(f"Dedicated GPU memory query via DXGI unavailable: {exc}")
 
