@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 
 from .comfyui import ComfyUIClient, ComfyUIError
-from .hardware import detect_hardware
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -20,7 +19,6 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--request-timeout", type=float, default=15.0, help="HTTP request timeout in seconds.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status", help="Check the local ComfyUI server.")
-    commands.add_parser("hardware", help="Show best-effort local hardware information.")
     generate = commands.add_parser("generate", help="Run a ComfyUI API-format workflow.")
     generate.add_argument("--workflow", required=True, type=Path, help="Path to API-format workflow JSON.")
     generate.add_argument("--output", type=Path, default=Path("output"), help="Directory for generated images.")
@@ -32,9 +30,6 @@ def _parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = _parser().parse_args()
     try:
-        if args.command == "hardware":
-            print(json.dumps(detect_hardware().to_dict(), indent=2, ensure_ascii=False))
-            return 0
         client = ComfyUIClient(args.server, timeout=args.request_timeout)
         if args.command == "status":
             print(json.dumps(client.system_stats(), indent=2, ensure_ascii=False))
