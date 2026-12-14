@@ -34,7 +34,7 @@
 - **PR #11 — desktop workspace pages:** adds the generation settings workspace and navigation; generation execution remains deliberately disabled. It is stacked on PR #10 and its latest observed desktop workflow passed (run 49357917244). Keep it dependent on #10 until that foundation is integrated and the stack is revalidated against main.
 - **PR #12 — read-only local model discovery:** scans local ComfyUI model folders without importing, executing, downloading, moving, or deleting model files. Windows CI passed (run 49355940918; 25 tests per Python version). The branch currently has merge conflicts with updated main.
 
-- **PR #18 — ComfyUI HTTP response hardening and guarded cancellation:** adds configurable JSON/image response limits, image signature checks, actionable request logging, JSON serialization error handling, and a guard against global interruption when multiple generations are active on the same client. Windows Python 3.11/3.12 CI is pending; no live ComfyUI or GPU inference is claimed.
+- **PR #18 — ComfyUI HTTP response hardening and guarded cancellation:** adds configurable JSON/image response limits, image signature checks, actionable request logging, JSON serialization error handling, and a guard against global interruption when multiple generations are active on the same client. Windows Python 3.11/3.12 CI passed on run 49421601178 (29 tests per version); no live ComfyUI or GPU inference is claimed.
 
 ## Not implemented or not validated
 
