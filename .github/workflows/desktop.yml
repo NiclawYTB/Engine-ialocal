@@ -1,0 +1,39 @@
+name: Desktop foundation
+on:
+  push:
+    branches: [main, "feat/desktop-foundation"]
+    paths: ["src/**", "src-tauri/**", "package.json", "package-lock.json", "vite.config.ts", "vitest.config.ts", "tsconfig.json", "docs/**", ".github/workflows/desktop.yml"]
+  pull_request:
+    paths: ["src/**", "src-tauri/**", "package.json", "package-lock.json", "vite.config.ts", "vitest.config.ts", "tsconfig.json", "docs/**", ".github/workflows/desktop.yml"]
+jobs:
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Frontend unit tests
+        run: npm test
+      - name: Type-check and build frontend
+        run: npm run check
+      - name: Compile Tauri backend
+        run: cargo check --manifest-path src-tauri/Cargo.toml
+      - name: Run Tauri unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build Windows desktop executable
+        run: npm run tauri -- build --no-bundle
+      - name: Verify Windows executable
+        shell: pwsh
+        run: |
+          $exe = "src-tauri/target/release/localai-engine-desktop.exe"
+          if (-not (Test-Path $exe)) { throw "Expected Tauri executable was not produced: $exe" }
+          Get-Item $exe | Format-List FullName, Length
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: localai-engine-desktop-windows-x64
+          path: src-tauri/target/release/localai-engine-desktop.exe
+          if-no-files-found: error
