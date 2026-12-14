@@ -7,6 +7,7 @@ Open-source, local-first AI image generation engine for Windows 11, with AMD GPU
 ## Current capabilities
 
 - Check a local ComfyUI server's system information.
+- Report best-effort local GPU, CPU, RAM, Windows, and display-driver inventory with the hardware command.
 - Submit a ComfyUI API-format workflow.
 - Wait for execution history to report completion.
 - Download generated image outputs to a local folder.
@@ -20,6 +21,7 @@ Requirements: Windows 11, Python 3.11+, and a separately installed local ComfyUI
     py -3.11 -m venv .venv
     .\.venv\Scripts\Activate.ps1
     python -m pip install -e .
+    localai-engine hardware
     localai-engine --server http://127.0.0.1:8188 status
 
 Export a workflow from ComfyUI using Save (API Format), then run:
@@ -27,6 +29,8 @@ Export a workflow from ComfyUI using Save (API Format), then run:
     localai-engine generate --workflow .\workflows\first-image-api.json --output .\output
 
 See docs/COMFYUI_SETUP.md for the full setup and troubleshooting.
+
+The hardware report is best-effort. Dedicated VRAM can be unavailable and is deliberately not guessed from unreliable legacy Windows fields. Hardware detection does not validate an inference backend.
 
 ## Development
 
