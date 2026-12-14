@@ -261,10 +261,21 @@ class ModelScanner:
                 if category == "diffusers" and "model_index.json" in filenames:
                     marker = current_path / "model_index.json"
                     try:
-                        marker_stat = marker.stat()
+                        # Resolve the marker itself, not just its containing directory:
+                        # a marker symlink can otherwise make an external file appear
+                        # to belong to an in-root Diffusers bundle.
+                        resolved_marker = marker.resolve(strict=True)
+                        resolved_root = root.resolve(strict=True)
+                        if not resolved_marker.is_relative_to(resolved_root):
+                            raise OSError(
+                                "Diffusers model_index.json resolves outside its configured model directory"
+                            )
+                        if not resolved_marker.is_file():
+                            raise OSError("Diffusers model_index.json is not a regular file")
+                        marker_stat = resolved_marker.stat()
                         if marker_stat.st_size <= 0:
                             raise OSError("Diffusers model_index.json is empty")
-                        with marker.open("rb") as handle:
+                        with resolved_marker.open("rb") as handle:
                             handle.read(1)
                         relative = current_path.relative_to(root).as_posix()
                         identity = (category, str(current_path.absolute()).casefold())
@@ -284,17 +295,20 @@ class ModelScanner:
                             ))
                     except (OSError, RuntimeError) as exc:
                         relative = current_path.relative_to(root).as_posix()
-                        models.append(ModelEntry(
-                            name=current_path.name,
-                            category=category,
-                            path=current_path,
-                            relative_path=relative,
-                            extension="folder",
-                            size_bytes=None,
-                            modified_at=None,
-                            readable=False,
-                            issue=str(exc),
-                        ))
+                        identity = (category, str(current_path.absolute()).casefold())
+                        if identity not in seen:
+                            seen.add(identity)
+                            models.append(ModelEntry(
+                                name=current_path.name,
+                                category=category,
+                                path=current_path,
+                                relative_path=relative,
+                                extension="folder",
+                                size_bytes=None,
+                                modified_at=None,
+                                readable=False,
+                                issue=str(exc),
+                            ))
                 safe_dirs: list[str] = []
                 for dirname in sorted(dirnames):
                     candidate = current_path / dirname
@@ -427,23 +441,26 @@ def discover_comfyui_installations(
             if depth >= max_depth:
                 continue
             try:
-                with os.scandir(current) as entries:
-                    children = sorted(entries, key=lambda entry: entry.name.casefold())
-                for entry in reversed(children):
-                    if entry.name.casefold() in skipped or entry.name.startswith("."):
-                        continue
-                    try:
-                        if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
-                            continue
-                        pending.append((Path(entry.path), depth + 1))
-                    except OSError:
-                        continue
+                children = sorted(current.iterdir(), key=lambda item: item.name.casefold())
             except OSError:
                 continue
+            for child in reversed(children):
+                try:
+                    if child.name.casefold() in skipped or child.is_symlink():
+                        continue
+                    if child.is_dir():
+                        pending.append((child, depth + 1))
+                except OSError:
+                    continue
 
     return tuple(found[key] for key in sorted(found))
 
 
-def scan_comfyui_models(comfyui_root: Path | str) -> ModelScanResult:
-    """Convenience API for a standard ComfyUI installation root."""
-    return ModelScanner(default_model_directories(comfyui_root)).scan()
+def scan_comfyui_models(
+    comfyui_root: Path | str,
+    *,
+    directories: Mapping[str, Path | str | Sequence[Path | str]] | None = None,
+) -> ModelScanResult:
+    """Scan default ComfyUI model folders or an explicit custom directory map."""
+    selected = default_model_directories(comfyui_root) if directories is None else directories
+    return ModelScanner(selected).scan()
