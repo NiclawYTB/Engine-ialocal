@@ -1,6 +1,6 @@
 # Roadmap
 
-A milestone is complete only when its acceptance criteria are met and the status document is updated. Planned code is not counted as shipped behavior.
+A milestone is complete only when its acceptance criteria are met. Planned code is not counted as shipped behavior.
 
 ## M0 — MVP definition <done>
 
@@ -16,11 +16,12 @@ A milestone is complete only when its acceptance criteria are met and the status
 - [x] Add CLI commands for runtime status and API-format workflow execution.
 - [x] Add history polling and image output retrieval.
 - [x] Document Windows setup and API workflow export.
-- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12.
+- [x] Pass automated unit tests on Windows with Python 3.11 and 3.12 on the original runtime PR.
+- [ ] Block HTTP redirects so a loopback request cannot be forwarded to a remote destination (proposed in fix/comfyui-no-redirects).
 - [ ] Verify a live ComfyUI connection on Windows 11.
 - [ ] Generate and save one image on a documented test machine.
 
-**Exit criteria:** one end-to-end local image generation flow works on a documented machine.
+**Exit criteria:** one end-to-end local image generation flow works on a documented machine, with loopback-only transport enforced.
 
 ## M2 — Hardware and backend capability layer
 
