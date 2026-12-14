@@ -31,25 +31,26 @@ The first user journey is intentionally narrow: start a local ComfyUI server, ex
 - [x] Unit tests for URL restrictions, submission, workflow errors, completion polling, and image saving.
 - [x] Windows GitHub Actions workflow for Python 3.11 and 3.12.
 
-## 4. Proposed reliability improvements (PR #6 and PR #8)
+## 4. Proposed reliability improvements (feat/runtime-reliability, PR #8)
 
-- [ ] Refuse all HTTP redirects for runtime requests (PR #6).
-- [ ] Add a two-local-server regression test proving redirect destinations are never contacted (PR #6).
-- [ ] Add explicit ComfyUI interruption on CLI Ctrl+C (PR #8).
-- [ ] Validate prompt IDs before using them in history routes (PR #8).
-- [ ] Reject zero, negative, NaN, and infinite request/poll/wait timeouts (PR #8).
-- [ ] Save downloaded images through same-directory temporary files and atomic replacement (PR #8).
+- [x] Add an explicit ComfyUI interrupt request and send it on CLI Ctrl+C during generation.
+- [x] Validate prompt IDs before using them in history routes.
+- [x] Reject zero, negative, NaN, and infinite request/poll/wait timeouts.
+- [x] Save downloaded images through same-directory temporary files and atomic replacement.
+- [x] Add regression tests for cancellation requests, unsafe IDs, invalid timing values, Windows-style filenames, and failed atomic replacement cleanup.
+- [x] Validate JSON response content types and reject malformed history status/output metadata.
+- [x] Validate image response content types before writing files; fsync temporary files and clean up after any failed write/replace.
 
-These changes remain proposed until their respective pull requests are merged.
+These changes are committed on the reliability branch. Windows GitHub Actions run 49300174483 passed the full unit-test suite on Python 3.11 and 3.12. The interrupt endpoint is global in ComfyUI and is not scoped to a single prompt. HTTP response shape checks are based on the ComfyUI API contract; live-version compatibility remains unverified.
 
-## 5. Proposed hardware inventory (PR #9)
+## 5. Proposed hardware inventory and backend discovery (feat/hardware-detection, PR #9)
 
 - [x] Read-only Windows inventory for display adapters, PCI vendor/device IDs, driver versions, CPU/core counts, OS version/build, and total/available system RAM.
 - [x] Standalone JSON command: localai-engine-hardware.
 - [x] Explicit null values and diagnostics when information is unavailable.
 - [x] DXGI dedicated VRAM capacity query matched by exact PCI vendor/device ID; legacy AdapterRAM is ignored.
 - [x] Non-invasive candidate detection for DirectML, Vulkan, ROCm/HIP, and CPU; no backend is marked inference-validated.
-- [x] Automated simulations for DXGI memory matching, missing VRAM, unavailable PowerShell, backend prerequisites, and JSON output.
+- [x] Automated simulations for DXGI memory matching, missing VRAM, unavailable PowerShell, backend prerequisites, no-GPU results, and JSON output.
 
 Not validated by PR #9:
 - [ ] DXGI query on a real Windows 11 host and physical RX 6650 XT.
@@ -59,7 +60,6 @@ Not validated by PR #9:
 
 ## 6. Not implemented or not validated yet
 
-- [ ] History status payload validation from PR #7 is not yet on main.
 - [ ] Successful live ComfyUI connection verified on a maintainer machine.
 - [ ] Successful end-to-end image generation verified on RX 6650 XT.
 - [ ] Backend initialization and inference validation for DirectML, Vulkan, ROCm/HIP, and CPU.
@@ -89,9 +89,11 @@ No GPU/backend combination is validated yet. DirectML is a candidate for a contr
 
 ## 9. Validation performed
 
+- Mandatory repository instructions, status, roadmap, README, source, tests, branches, commits, pull requests, and recent GitHub Actions runs were inspected before implementation.
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
-- PR #6 and PR #8 each have separate Windows CI validation; check their pull requests for current results.
-- PR #9's earlier hardware suite passed on Windows for Python 3.11 and 3.12; the expanded DXGI/backend-detection tests are awaiting the current CI run.
+- Windows GitHub Actions run 49300174483 passed on Python 3.11 and 3.12 for the expanded reliability suite on PR #8.
+- PR #6's POST redirect regressions (307/308) passed on Windows in run 49299856266 on Python 3.11 and 3.12.
+- PR #9's earlier hardware suite passed on Windows for Python 3.11 and 3.12; the current DXGI/backend detection tests are running separately.
 - Windows CIM and DXGI adapter responses are simulated in automated tests; no physical Windows 11 host test has been performed.
 - No live ComfyUI server or RX 6650 XT inference test has been performed.
 
