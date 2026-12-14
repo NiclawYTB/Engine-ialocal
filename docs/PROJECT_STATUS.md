@@ -1,14 +1,14 @@
 # Project Status
 
 > Last updated: 2026-12-14
-> Status: Main contains the ComfyUI runtime reliability work and current project README. PR #10 has been synchronized with current main. PR #11 has been reconciled with the updated PR #10 base; both remain open and unmerged.
+> Status: Main contains ComfyUI runtime reliability and redirect protection. PR #10 was synchronized with the earlier main head `54e6176`; main has since advanced to `78314e1`. PR #11 remains stacked on PR #10. Both desktop PRs remain open and unmerged.
 
 ## Repository snapshot
 
 - Repository: NiclawYTB/Engine-ialocal
 - Default branch: main
-- Main synchronization point: `54e61762aa821d9e112c143494c7d9a4d0b44c47`
-- PR #10 synchronized head: `e63c5e4c7db962af30c03bb312db8bd1b1aaa96c`
+- Current main HEAD: `78314e12876910e1f7f2a8e37731d409a476d496` (includes ComfyUI redirect hardening).
+- PR #10 last synchronized against main: `54e61762aa821d9e112c143494c7d9a4d0b44c47`; head `e63c5e4c7db962af30c03bb312db8bd1b1aaa96c` remains mergeable according to GitHub.
 - Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
 
 ## Implemented on main
@@ -30,7 +30,7 @@
 - Loopback URL validation in frontend and native host.
 - Native CLI prerequisite is documented: the installed `localai-engine` executable must be visible on the desktop process PATH.
 - GPU telemetry, generation, queue, models, gallery, and history remain unavailable rather than simulated.
-- Branch history is synchronized with main commit `54e6176`; current head is `e63c5e4`.
+- Branch history includes main commit `54e6176`; main later advanced to `78314e1` with redirect hardening. GitHub currently reports PR #10 as mergeable.
 - Synchronized-head Windows desktop workflow run 49378079902 passed all frontend, TypeScript/Vite, Rust, EXE build, EXE verification, and artifact upload steps. Artifact: `localai-engine-desktop-windows-x64` (2,714,667 bytes; SHA-256 `a324fffe890f95d917f8d8fa2bda9bdc9b522329852cfd7193b378e7db0b84da`).
 
 ## PR #11 — desktop workspace pages (open, stacked on PR #10)
@@ -69,5 +69,5 @@
 ## Next integration sequence
 
 1. Validate interactive native launch and local CLI discovery on a clean Windows 11 machine.
-2. Keep generation execution disabled until UI settings map to a reviewed ComfyUI API workflow.
-3. Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
+2. Recheck the PR #10/PR #11 stack against current main `78314e1` before integration; do not merge without explicit approval.
+3. Keep generation execution disabled until UI settings map to a reviewed ComfyUI API workflow.
