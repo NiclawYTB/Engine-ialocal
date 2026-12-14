@@ -1,14 +1,14 @@
 # Project Status
 
 > Last updated: 2026-12-14
-> Status: Main HEAD is `54e6176` and contains the ComfyUI runtime reliability and redirect protection. PR #10 remains synchronized with main; its latest head is `d52cf50` (documentation and CI path-filter updates) and its Windows workflow is running. PR #11 remains stacked on PR #10. Both desktop PRs remain open, draft, and unmerged.
+> Status: Main HEAD is `54e6176` and contains the ComfyUI runtime reliability and redirect protection. PR #10 remains synchronized with main; its latest head is `a13c80f` (documentation and CI path-filter updates) and its latest Windows workflow 49416528461 is running. PR #11 remains stacked on PR #10. Both desktop PRs remain open, draft, and unmerged.
 
 ## Repository snapshot
 
 - Repository: NiclawYTB/Engine-ialocal
 - Default branch: main
 - Current main HEAD: `54e61762aa821d9e112c143494c7d9a4d0b44c47` (includes ComfyUI redirect hardening).
-- PR #10 latest head: `d52cf50be67ca7a5f5d1a63ce27685075148a0b8`; code head `e63c5e4` is synchronized with main. The PR's current latest workflow is 49416348740 (in progress).
+- PR #10 latest head: `a13c80f921ebfc5de2108300a2e71b39ba0a5cc4`; code head `e63c5e4` is synchronized with main. Its latest Windows workflow 49416528461 is in progress.
 - Reference hardware: AMD Radeon RX 6650 XT, 8 GB VRAM
 
 ## Implemented on main
