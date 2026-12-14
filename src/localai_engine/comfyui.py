@@ -12,12 +12,19 @@ from pathlib import Path, PureWindowsPath
 from typing import Any, Mapping
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
 
 
 class ComfyUIError(RuntimeError):
     """Raised when the local ComfyUI runtime cannot complete an operation."""
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Refuse redirects so local workflows can never be forwarded to another host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
 class ComfyUIClient:
@@ -79,10 +86,17 @@ class ComfyUIClient:
         self._validate_positive_finite(effective_timeout, "request_timeout")
         request = Request(url, data=body, headers=headers, method=method)
         try:
-            with urlopen(request, timeout=effective_timeout) as response:
+            # urllib follows redirects by default. Explicitly disable that behavior:
+            # even a loopback server must not be able to forward prompts/workflows.
+            opener = build_opener(_NoRedirectHandler())
+            with opener.open(request, timeout=effective_timeout) as response:
                 content = response.read()
                 content_type = response.headers.get_content_type() if response.headers else ""
         except HTTPError as exc:
+            if 300 <= exc.code < 400:
+                raise ComfyUIError(
+                    "ComfyUI attempted an HTTP redirect; redirects are disabled to keep all data local."
+                ) from exc
             detail = exc.read().decode("utf-8", errors="replace")[:1000]
             raise ComfyUIError(f"ComfyUI returned HTTP {exc.code}: {detail}") from exc
         except (URLError, TimeoutError, OSError) as exc:
@@ -178,9 +192,9 @@ class ComfyUIClient:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
-            # Cap the socket timeout for this history request to the remaining
-            # wait budget. urllib's timeout is an inactivity timeout, not a
-            # strict wall-clock deadline if a server slowly trickles response data.
+            # Bound a single history request by the remaining wait budget.
+            # urllib's timeout is an inactivity timeout, not a strict wall-clock
+            # deadline if the server slowly trickles response data.
             history = self.get_history(
                 prompt_id,
                 request_timeout=min(self.timeout, remaining),
@@ -294,12 +308,6 @@ class ComfyUIClient:
         timeout: float = 900.0,
         poll_interval: float = 1.0,
     ) -> tuple[str, list[Path]]:
-        """Submit, wait for, and save one workflow.
-
-        Calls on the same client may run concurrently: each call tracks its
-        own ComfyUI prompt ID and writes outputs under that ID. The server
-        still controls its own execution queue and resource scheduling.
-        """
         prompt_id = self.submit_prompt(workflow)
         entry = self.wait_for_completion(prompt_id, timeout=timeout, poll_interval=poll_interval)
         return prompt_id, self.download_images(entry, prompt_id, output_dir)
