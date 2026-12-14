@@ -52,7 +52,7 @@ class HardwareDetectionTests(unittest.TestCase):
         )
 
     def test_backend_report_separates_detection_prerequisites_and_validation(self):
-        with patch.object(hardware, "_find_spec", side_effect=lambda name: name == "torch_directml"), \\
+        with patch.object(hardware, "_find_spec", side_effect=lambda name: name == "torch_directml"), \
              patch.object(hardware, "_find_library", return_value=False):
             backends = hardware.detect_backend_candidates()
         by_name = {item.name: item for item in backends}
