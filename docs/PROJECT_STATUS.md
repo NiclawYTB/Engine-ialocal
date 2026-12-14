@@ -8,6 +8,7 @@
 - Repository: NiclawYTB/Engine-ialocal
 - Visibility: Public
 - Default branch: main
+- Main HEAD synchronized into this PR branch: 78314e12876910e1f7f2a8e37731d409a476d496 (PR #6 redirect hardening preserved)
 - Permanent contributor instructions: AGENTS.md
 - Project continuity and milestone plan: this file and docs/ROADMAP.md
 
@@ -49,6 +50,8 @@ These changes are committed on the reliability branch. Windows GitHub Actions ru
 - [x] Standalone JSON command: localai-engine-hardware.
 - [x] Explicit null values and diagnostics when information is unavailable.
 - [x] DXGI dedicated VRAM capacity query matched by exact PCI vendor/device ID; legacy AdapterRAM is ignored.
+- [x] Reject ambiguous duplicate PCI matches when DXGI reports conflicting dedicated-memory capacities.
+- [x] Separate prerequisite detection, backend availability status, experimental state, runtime initialization, and inference validation in the JSON schema.
 - [x] Non-invasive candidate detection for DirectML, Vulkan, ROCm/HIP, and CPU; no backend is marked inference-validated.
 - [x] Automated simulations for DXGI memory matching, missing VRAM, unavailable PowerShell, backend prerequisites, no-GPU results, and JSON output.
 
@@ -57,6 +60,7 @@ Not validated by PR #9:
 - [ ] Actual GPU memory usage monitoring.
 - [ ] Actual backend initialization, model load, or image generation.
 - [ ] Hardware behavior with multiple physical/display adapters on maintainer hardware.
+- [ ] Confirm the DXGI COM interface path on a real Windows 11 host; current tests use mocked adapter records.
 
 ## 6. Not implemented or not validated yet
 
@@ -93,8 +97,9 @@ No GPU/backend combination is validated yet. DirectML is a candidate for a contr
 - Existing Windows CI runs passed for Python 3.11 and 3.12 on the runtime baseline.
 - Windows GitHub Actions run 49300174483 passed on Python 3.11 and 3.12 for the expanded reliability suite on PR #8.
 - PR #6's POST redirect regressions (307/308) passed on Windows in run 49299856266 on Python 3.11 and 3.12.
-- PR #9's earlier hardware suite passed on Windows for Python 3.11 and 3.12; the current DXGI/backend detection tests are running separately.
+- Previous PR #9 hardware suite passed on Windows for Python 3.11 and 3.12 (run 49300577096); this session added PCI ambiguity and explicit backend-state regression tests, which require a fresh CI run.
 - Windows CIM and DXGI adapter responses are simulated in automated tests; no physical Windows 11 host test has been performed.
+- The feature branch now contains a merge commit with current main and preserves the mainline ComfyUI redirect hardening from PR #6.
 - No live ComfyUI server or RX 6650 XT inference test has been performed.
 
 ## 10. Next recommended task
