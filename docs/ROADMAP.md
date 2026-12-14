@@ -34,13 +34,18 @@ A milestone is complete only when its acceptance criteria are met. Planned work 
 
 - [x] Implement the Tauri 2 + React desktop foundation in PR #10.
 - [x] Keep native IPC narrowly scoped and restrict runtime URLs to loopback.
-- [x] Retain frontend tests, TypeScript/Vite build, Rust checks/tests, and Windows executable verification in CI.
-- [x] Synchronize PR #10 with current main while preserving both histories.
-- [x] Pass the complete Windows desktop workflow on PR #10 code head `e63c5e4` (run 49378079902; EXE verified and artifact uploaded).
-- [ ] Commit a frontend dependency lockfile and use `npm ci` for reproducible CI installs.
+- [x] Synchronize PR #10 with main while preserving both histories.
+- [x] Pass the complete Windows desktop workflow on the synchronized PR #10 head (run 49378079902; executable verified and artifact uploaded).
+- [x] Add workspace navigation and locally persisted generation settings in PR #11.
+- [x] Restore saved generation settings defensively and cover malformed persisted values with tests.
+- [x] Implement dark/light appearance and live system theme following, with unit coverage for preference resolution.
+- [x] Reconcile stacked PR #11 with the synchronized PR #10 base.
+- [x] Pass the complete Windows desktop workflow after the light/system theme implementation (run 49413443587; frontend, TypeScript/Vite, Rust check/tests, Windows EXE build, verification, and artifact upload all passed).
+- [ ] Commit a frontend dependency lockfile and migrate CI to `npm ci` for reproducible installs.
+- [ ] Complete the current-head Windows workflow (run 49415196728; Python 3.11/3.12 workflow run 49415184327 already passed).
 - [ ] Verify interactive native launch and local CLI discovery on a clean Windows 11 machine.
-- [ ] Integrate the desktop PRs only after maintainer review and explicit approval.
 - [x] Keep generation execution unavailable until UI settings map to a reviewed ComfyUI API workflow.
+- [ ] Integrate PR #10 before PR #11 only after maintainer review and explicit approval.
 
 **Exit criteria:** the desktop starts and connects to local ComfyUI without claiming unimplemented generation features.
 
