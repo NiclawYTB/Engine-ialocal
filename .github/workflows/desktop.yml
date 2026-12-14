@@ -1,0 +1,23 @@
+name: Desktop foundation
+on:
+  push:
+    branches: [main, "feat/desktop-foundation"]
+    paths: ["src/**","src-tauri/**","package.json","vite.config.ts","tsconfig.json",".github/workflows/desktop.yml"]
+  pull_request:
+    paths: ["src/**","src-tauri/**","package.json","vite.config.ts","tsconfig.json",".github/workflows/desktop.yml"]
+jobs:
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Frontend unit tests
+        run: npm test
+      - name: Type-check and build frontend
+        run: npm run check
+      - name: Compile Tauri backend
+        run: cargo check --manifest-path src-tauri/Cargo.toml
