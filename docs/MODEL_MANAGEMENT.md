@@ -27,17 +27,11 @@ References: [ComfyUI `folder_paths.py`](https://github.com/comfyorg/comfyui/blob
 ## Python API
 
 ```python
-from pathlib import Path
-from localai_engine.models import (\n    ModelScanner, default_model_directories,\n    discover_comfyui_installations, scan_comfyui_models,\n)
+from localai_engine.models import discover_comfyui_installations, scan_comfyui_models
 
-scanner = ModelScanner(default_model_directories(Path(r"D:\\AI\\ComfyUI")))
-result = scanner.scan()
-
-for model in result.models:
-    print(model.category, model.name, model.size_bytes, model.readable, model.path)
-
-for problem in result.directory_issues:
-    print("Directory unavailable:", problem.category, problem.path, problem.issue)
+for installation in discover_comfyui_installations():
+    result = scan_comfyui_models(installation.root)
+    desktop_payload = result.to_dict()  # JSON-serializable local IPC payload
 ```
 
 Callers can pass a mapping of category names to one or more **absolute** directory paths to use custom ComfyUI layouts. Only the categories in `MODEL_CATEGORIES` are accepted.
@@ -48,11 +42,18 @@ Each `ModelEntry` contains its display name, category, resolved path, relative p
 
 Missing configured directories and directory traversal errors are returned as `directory_issues`. Empty or unreadable files remain visible with `readable=False` and a diagnostic. Unknown extensions are ignored. Diffusers folders are recognized by `model_index.json`. The scanner does not parse tensor headers or validate model integrity: a truncated or malformed weight file may still be reported as readable if the basic filesystem read succeeds.
 
-## ComfyUI installation discovery\n\n`discover_comfyui_installations()` checks common user folders and explicit ComfyUI-related environment paths with a bounded depth. It identifies an installation using the `main.py`, `folder_paths.py`, and `models/` markers. Pass explicit search roots to control discovery. The search does not follow symlinked directories, execute ComfyUI code, or scan entire drives implicitly.\n\nThe desktop integration boundary is read-only: call `scan_comfyui_models(root)` and serialize the immutable snapshot with `result.to_dict()`. This returns `models` and `directory_issues` arrays containing strings and primitive values suitable for a local IPC/API response.\n\n## Path safety
+## ComfyUI installation discovery
+
+`discover_comfyui_installations()` checks common user folders and explicit ComfyUI-related environment paths with a bounded depth. It identifies an installation using the `main.py`, `folder_paths.py`, and `models/` markers. Pass explicit search roots to control discovery. The search does not follow symlinked directories, execute ComfyUI code, or scan entire drives implicitly.
+
+The desktop integration boundary is read-only: call `scan_comfyui_models(root)` and serialize the immutable snapshot with `result.to_dict()`. This returns `models` and `directory_issues` arrays containing strings and primitive values suitable for a local IPC/API response.
+
+## Path safety
 
 - Relative configured paths are rejected; configuration must be explicit.
 - The scanner never creates missing directories.
-- Directory symlinks are not traversed during model scanning or installation discovery.\n- File symlinks resolving outside a configured model root are reported as unreadable.
+- Directory symlinks are not traversed during model scanning or installation discovery.
+- File symlinks resolving outside a configured model root are reported as unreadable.
 - Files resolving outside their configured root are marked unreadable.
 - The scanner performs no network requests and no writes.
 
