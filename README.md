@@ -28,6 +28,9 @@ The labels below describe the repository's actual state. Work in an open pull re
 - Retrieve generated image outputs and save them to a local folder.
 - Restrict ComfyUI connections to loopback addresses on the same PC.
 - Refuse HTTP redirects to prevent a local runtime from forwarding workflow data elsewhere.
+- Validate prompt IDs, finite timeouts, JSON/history/image responses, and save downloaded images atomically.
+- Send an explicit ComfyUI interrupt on CLI Ctrl+C (ComfyUI interruption is global, not prompt-specific).
+- Keep concurrent generation requests isolated and bound history-request timeouts to the remaining wait budget.
 - Automated unit tests and Windows CI for the Python runtime baseline.
 
 These capabilities prove that the client/runtime integration is implemented; they do **not** prove that a particular GPU/backend can load a model or generate an image successfully.
@@ -39,7 +42,6 @@ The following work is proposed in open PRs and is not yet included in `main`:
 - Windows desktop foundation and generation workspace pages.
 - Windows hardware inventory and conservative GPU/backend capability reporting.
 - Read-only discovery of locally installed ComfyUI models.
-- Additional runtime reliability, concurrency, and bounded-wait tests.
 
 See the [open pull requests](https://github.com/NiclawYTB/Engine-ialocal/pulls) for the exact scope, dependencies, and CI status of each proposal.
 
